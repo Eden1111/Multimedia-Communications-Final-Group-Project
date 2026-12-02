@@ -1,0 +1,119 @@
+body {
+  margin: 0;
+  background: #f4f6fb;
+  color: #18243b;
+  font: 16px/1.7 system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+}
+
+header {
+  background: #173460;
+  color: #ffffff;
+  padding: 2rem max(5%, calc((100% - 1000px) / 2));
+}
+
+header p {
+  margin: 0 0 0.4rem;
+  font-size: 0.9rem;
+  letter-spacing: 0.06em;
+  opacity: 0.9;
+}
+
+header h1 {
+  margin: 0 0 1rem;
+}
+
+header a {
+  color: #ffffff;
+  text-decoration: none;
+}
+
+header a:hover {
+  text-decoration: underline;
+}
+
+nav {
+  display: flex;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+
+main {
+  max-width: 1000px;
+  margin: auto;
+  padding: 2rem 5%;
+}
+
+section,
+.card {
+  background: #ffffff;
+  border-radius: 12px;
+  padding: 1.4rem 1.6rem;
+  margin: 1rem 0;
+  box-shadow: 0 3px 15px #192b4810;
+}
+
+a {
+  color: #165fba;
+}
+
+h1,
+h2,
+h3 {
+  line-height: 1.25;
+}
+
+table {
+  border-collapse: collapse;
+  width: 100%;
+  margin: 0.8rem 0;
+}
+
+td,
+th {
+  border: 1px solid #cbd5e1;
+  padding: 0.6rem;
+  text-align: left;
+}
+
+th {
+  background: #f1f5f9;
+}
+
+code {
+  background: #e9eef7;
+  padding: 0.1rem 0.3rem;
+  border-radius: 4px;
+}
+
+figure {
+  margin: 1rem 0;
+}
+
+figure img {
+  max-width: 100%;
+  height: auto;
+  display: block;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  background: #ffffff;
+}
+
+figcaption {
+  margin-top: 0.5rem;
+  font-size: 0.92rem;
+  color: #475569;
+}
+
+footer {
+  padding: 2rem;
+  text-align: center;
+  color: #52627b;
+}
+
+.tag {
+  color: #536787;
+}
+
+.notice {
+  border-left: 4px solid #e6a23c;
+}
