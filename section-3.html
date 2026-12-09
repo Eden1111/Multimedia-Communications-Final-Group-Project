@@ -23,70 +23,187 @@
       </nav>
   </header>
   <main>
-    <section class="notice">
-      <strong>骨架提示：</strong>本頁已套用課程範本架構並嵌入本章原創概念圖。詳細中文初稿與已查證參考來源請見 <code>section3/working/02_draft_zh.md</code> 與 <code>section3/working/01_resources_and_verification.md</code>，定稿時請以正式內容取代以下「待填」提示並刪除此區塊。
-    </section>
 
     <section>
       <h2>章節主題與負責人</h2>
-      <p><strong>章節名稱：</strong>Section 3 — Geometric Image Transformations（幾何影像轉換）｜<strong>姓名：</strong>待填｜<strong>學號：</strong>待填</p>
+      <p><strong>章節名稱：</strong>Section 3 — Geometric Image Transformations（幾何影像轉換）｜<strong>姓名：</strong>陳柏勳｜<strong>學號：</strong>1140448</p>
       <p class="tag"><strong>涵蓋範圍：</strong>Translation, rotation, scaling, affine and perspective transforms; coordinate mapping and resampling.</p>
 
       <h2>核心概念</h2>
-      <p>待填：用自己的話說明本章核心技術原理、關鍵概念與適用情境（詳見 <code>section3/working/02_draft_zh.md</code>）。</p>
+      <h3>1. 齊次座標與幾何變換階層</h3>
+      <p>透過 3×3 齊次座標矩陣將空間座標重排統一為矩陣乘法，依自由度遞增形成巢狀階層；自由度越高能修正的視角歪斜越強，但保留的幾何不變量越少：</p>
+      <ul>
+        <li><strong>平移（Translation）：</strong>具備 2 個自由度，將所有像素依固定偏移量移動，完整保留長度、角度與平行性。</li>
+        <li><strong>旋轉（Rotation）：</strong>純旋轉具備 1 個自由度，結合平移構成的剛體變換具備 3 個自由度，繞指定中心旋轉，保留歐氏距離、角度與面積。</li>
+        <li><strong>縮放（Scaling）：</strong>具備 1 至 2 個自由度，結合旋轉與平移構成的相似變換具備 4 個自由度，等比例縮放時保留形狀與角度，非等比例縮放僅保留平行性。</li>
+        <li><strong>仿射變換（Affine Transformation）：</strong>具備 6 個自由度，可結合平移、旋轉、縮放與錯切，需 3 組不共線對應點求解，保留直線共線性與平行線之間的平行性。</li>
+        <li><strong>透視單應性變換（Perspective / Homography）：</strong>具備 8 個自由度，由一般化 3×3 矩陣定義並須執行齊次除法，至少需 4 組不共線對應點求解，僅保留直線共線性，不再保留平行性，原本平行的邊線會朝消失點收斂。</li>
+      </ul>
 
-      <h2>自製概念圖</h2>
+      <h3>2. 前向映射與反向映射</h3>
+      <ul>
+        <li><strong>前向映射（Forward Mapping）：</strong>從原圖每個像素往前推算目標位置，影像放大或旋轉時像素分散會在輸出端留下未賦值的空洞。</li>
+        <li><strong>反向映射（Inverse / Backward Mapping）：</strong>實務系統一律從輸出畫布的每個整數像素出發，透過反矩陣反查原圖對應來源座標，確保輸出影像零空洞。</li>
+      </ul>
+
+      <h3>3. 重取樣需求與記憶體存取影響</h3>
+      <ul>
+        <li><strong>搭配內插重取樣：</strong>反向映射算出的原圖座標通常落在非整數位置，必須呼叫內插濾波核估算該位置的像素強度。</li>
+        <li><strong>硬體快取與加速：</strong>透視變形會打破傳統列優先的連續記憶體讀取順序，形成跨列跳躍的不規則存取並伴隨逐像素除法運算，因此即時系統常交由具備二維空間快取的繪圖處理器紋理單元加速。</li>
+      </ul>
+
+      <h2>參考概念圖與自製心智圖</h2>
       <figure>
-        <img src="images/coordinate_transformation_mapping.svg" alt="Geometric Image Transformations and Coordinate Mapping Diagram">
-        <figcaption>原創概念圖：幾何轉換（平移、旋轉、仿射、透視）與正向／反向座標映射及重取樣流程（繪圖腳本見 section3/diagrams/generate_diagram.py）。（備用點陣圖：<a href="images/coordinate_transformation_mapping.png">coordinate_transformation_mapping.png</a>）</figcaption>
+        <img src="https://docs.opencv.org/4.13.0/affine.jpg" alt="OpenCV 仿射變換示意圖：透過 3 組對應點計算 2×3 仿射矩陣並保持原本平行線平行" style="max-width: 560px;">
+        <figcaption>
+          <strong>圖 1（仿射變換 — 3 點對應與平行性保留）：</strong>以原圖網格上的 3 個控制點與目標點計算 2×3 仿射矩陣並執行 <code>cv.warpAffine()</code>，直觀呈現仿射變換允許錯切與傾斜，但原本平行的線段在變形後仍維持平行。<br>
+          <strong>完整標題：</strong><em>Geometric Transformations of Images — Affine Transformation Example</em>（<code>affine.jpg</code>）｜<strong>作者／組織：</strong>OpenCV Team｜<strong>類型：</strong>Official Open-Source Library Documentation &amp; Code Tutorial（官方開源電腦視覺函式庫文件）｜<strong>年份：</strong>Ongoing (OpenCV 4.13.0)｜<strong>網址：</strong><a href="https://docs.opencv.org/4.13.0/da/d6e/tutorial_py_geometric_transformations.html" target="_blank" rel="noopener noreferrer">https://docs.opencv.org/4.13.0/da/d6e/tutorial_py_geometric_transformations.html</a>（詳見延伸閱讀 <a href="#ref-3">[3]</a>）
+        </figcaption>
+      </figure>
+
+      <figure>
+        <img src="https://docs.opencv.org/4.13.0/perspective.jpg" alt="OpenCV 透視變換示意圖：透過 4 組角點將斜拍數獨紙張拉正為正面正方形視圖" style="max-width: 560px;">
+        <figcaption>
+          <strong>圖 2（透視單應性變換 — 4 點對應與平面文件拉正）：</strong>由斜拍數獨紙張標出 4 個不共線角點並以 <code>cv.getPerspectiveTransform()</code> 求得 3×3 透視矩陣，再透過 <code>cv.warpPerspective()</code> 將梯形視角校正回正面平坦的正方形視圖，直觀呼應文件掃描透視校正應用。<br>
+          <strong>完整標題：</strong><em>Geometric Transformations of Images — Perspective Transformation Example</em>（<code>perspective.jpg</code>）｜<strong>作者／組織：</strong>OpenCV Team｜<strong>類型：</strong>Official Open-Source Library Documentation &amp; Code Tutorial（官方開源電腦視覺函式庫文件）｜<strong>年份：</strong>Ongoing (OpenCV 4.13.0)｜<strong>網址：</strong><a href="https://docs.opencv.org/4.13.0/da/d6e/tutorial_py_geometric_transformations.html" target="_blank" rel="noopener noreferrer">https://docs.opencv.org/4.13.0/da/d6e/tutorial_py_geometric_transformations.html</a>（詳見延伸閱讀 <a href="#ref-3">[3]</a>）
+        </figcaption>
+      </figure>
+
+      <figure>
+        <img src="https://scikit-image.org/docs/stable/_images/sphx_glr_plot_transform_types_004.png" alt="scikit-image 透視投影變換與反向映射示意圖：原圖與透過 tform.inverse 反向映射重建之投影變換結果對照" style="max-width: 560px;">
+        <figcaption>
+          <strong>圖 3（單應性投影變換與反向映射重建）：</strong>展示 <code>ProjectiveTransform</code> 改變視角時直線仍保持共線但不再保留平行性，並透過 <code>transform.warp(img, tform.inverse)</code> 由每個輸出像素反查原圖座標與重取樣，產出無空洞的完整變形結果。<br>
+          <strong>完整標題：</strong><em>Types of homographies — Projective Transformation (Homographies)</em>（<code>sphx_glr_plot_transform_types_004.png</code>）｜<strong>作者／組織：</strong>scikit-image Development Team｜<strong>類型：</strong>Official Open-Source Library Visual Documentation（官方科學影像函式庫圖文範例）｜<strong>年份：</strong>Ongoing (Stable Release)｜<strong>網址：</strong><a href="https://scikit-image.org/docs/stable/auto_examples/transform/plot_transform_types.html" target="_blank" rel="noopener noreferrer">https://scikit-image.org/docs/stable/auto_examples/transform/plot_transform_types.html</a>（詳見延伸閱讀 <a href="#ref-4">[4]</a>）
+        </figcaption>
+      </figure>
+
+      <figure>
+        <img src="images/geometric_transforms_mindmap(3).png" alt="自製心智圖：幾何影像轉換與映射邏輯（空間幾何變換階層與正／反向座標映射）" style="width: 100%; height: auto;">
+        <figcaption>
+          <strong>圖 4（自製概念心智圖 — 幾何影像轉換與映射邏輯）：</strong>統整五大空間幾何變換的 3×3 齊次矩陣階層、自由度、最少對應點與保留不變量，並對照前向映射與反向映射機制及與第 2 章（內插重取樣）、第 6 章（繪圖處理器紋理單元加速）的技術串聯（<a href="images/geometric_transforms_mindmap(3).png" target="_blank" rel="noopener noreferrer">點此檢視原尺寸大圖</a>）。<br>
+          <strong>作者：</strong>陳柏勳（1140448）｜<strong>繪製工具：</strong>使用 <a href="https://markmap.js.org/" target="_blank" rel="noopener noreferrer">Markmap（https://markmap.js.org/）</a> 自行繪製｜<strong>內容參考來源：</strong>延伸閱讀 <a href="#ref-1">[1]</a>–<a href="#ref-5">[5]</a>
+        </figcaption>
       </figure>
 
       <h2>比較或結構化摘要</h2>
-      <table>
-        <tr>
-          <th>比較項目</th>
-          <th>方法 / 項目 A</th>
-          <th>方法 / 項目 B</th>
-        </tr>
-        <tr>
-          <td>待填</td>
-          <td>待填</td>
-          <td>待填</td>
-        </tr>
-      </table>
-      <p>表格資料來源：待填。</p>
+      <div style="overflow-x: auto;">
+        <table>
+          <tr>
+            <th>比較項目</th>
+            <th>平移變換（Translation）</th>
+            <th>旋轉變換（Rotation）</th>
+            <th>縮放變換（Scaling）</th>
+            <th>仿射變換（Affine）</th>
+            <th>透視變換（Perspective / Homography）</th>
+          </tr>
+          <tr>
+            <td><strong>自由度（DoF）</strong></td>
+            <td><strong>2</strong></td>
+            <td>純旋轉 <strong>1</strong>（含平移剛體為 <strong>3</strong>）</td>
+            <td><strong>1 至 2</strong>（含旋轉平移相似為 <strong>4</strong>）</td>
+            <td><strong>6</strong></td>
+            <td><strong>8</strong></td>
+          </tr>
+          <tr>
+            <td><strong>矩陣形式與最少點數</strong></td>
+            <td>2×3 或 3×3 齊次矩陣（需齊次座標統一為乘法）；最少 <strong>1 組點</strong></td>
+            <td>2×2 或 3×3 齊次矩陣；剛體變換最少 <strong>2 組點</strong></td>
+            <td>2×2 對角矩陣或 3×3 齊次矩陣；相似變換最少 <strong>2 組點</strong></td>
+            <td>2×3 矩陣（齊次末列固定為 <code>0, 0, 1</code>）；最少 <strong>3 組</strong>不共線點</td>
+            <td>一般化 3×3 單應性矩陣並執行齊次除法；最少 <strong>4 組</strong>不共線點</td>
+          </tr>
+          <tr>
+            <td><strong>保留的幾何不變量</strong></td>
+            <td>完整保留長度、夾角、面積、方向、平行性與共線性</td>
+            <td>保留歐氏距離、夾角、面積與平行性，不改變形狀大小</td>
+            <td>等比例縮放保留夾角、形狀與平行性；非等比例僅保留平行性</td>
+            <td>保留共線性、<strong>平行性</strong>，以及平行線段長度比與面積比</td>
+            <td>僅保留<strong>直線共線性</strong>，不再保留平行性，平行邊線會朝消失點收斂</td>
+          </tr>
+          <tr>
+            <td><strong>核心機制與實務應用</strong></td>
+            <td>沿水平與垂直軸固定位移；用於畫面位移補償與感測器對齊</td>
+            <td>繞指定中心調整傾角；用於相機水平校正、影像扶正與剛體對位</td>
+            <td>沿座標軸縮放尺度並搭配插值重取樣；用於解析度與尺度正規化</td>
+            <td>結合平移、旋轉、縮放與錯切；用於文件傾斜校正與遠距平面對準</td>
+            <td>模擬三維視角投影並採反向映射防空洞；用於斜拍文件拉正、全景拼接與平面 AR 疊圖</td>
+          </tr>
+          <tr>
+            <td><strong>佐證來源</strong></td>
+            <td><a href="#ref-3">[3]</a>、<a href="#ref-5">[5]</a></td>
+            <td><a href="#ref-3">[3]</a>、<a href="#ref-4">[4]</a>、<a href="#ref-5">[5]</a></td>
+            <td><a href="#ref-3">[3]</a>、<a href="#ref-4">[4]</a></td>
+            <td><a href="#ref-3">[3]</a>、<a href="#ref-4">[4]</a>、<a href="#ref-5">[5]</a></td>
+            <td><a href="#ref-1">[1]</a>、<a href="#ref-2">[2]</a>、<a href="#ref-3">[3]</a>、<a href="#ref-4">[4]</a>、<a href="#ref-5">[5]</a></td>
+          </tr>
+        </table>
+      </div>
+      <p>表格資料來源：<a href="#ref-1">[1]</a> Brown &amp; Lowe（2007）、<a href="#ref-2">[2]</a> Liang et al.（2008）、<a href="#ref-3">[3]</a> OpenCV 4.13.0 幾何變換官方教學、<a href="#ref-4">[4]</a> scikit-image <em>Types of homographies</em>、<a href="#ref-5">[5]</a> STEAM OpenCV 幾何變形教學。</p>
 
       <h2>實際應用</h2>
       <ol>
-        <li>案例一：待填；來源與支持的主張：待填。</li>
-        <li>案例二：待填；來源與支持的主張：待填。</li>
+        <li>
+          <strong>案例一：手機文件掃描與斜拍白板校正</strong><br>
+          將手持斜拍造成梯形畸變的紙張影像攤平為正面矩形，以提升後續光學字元辨識（OCR）準確率。<br>
+          <strong>來源與支持的主張：</strong>依據 <a href="#ref-2">[2]</a> Liang 等人期刊論文，傾斜與曲面透視畸變會大幅降低文字辨識率，須透過幾何校正還原平面視角；依據 <a href="#ref-3">[3]</a> OpenCV 官方文件與 <a href="#ref-5">[5]</a> 實作教學，實務上透過四組不共線角點求解八自由度 3×3 單應性矩陣，並依據 <a href="#ref-4">[4]</a> scikit-image 文件採反向映射與重取樣以確保輸出畫面無空洞。
+        </li>
+        <li>
+          <strong>案例二：手機全景照片拼接與多視角影像對準</strong><br>
+          將原地旋轉拍攝的多張重疊照片投影並無縫融合至同一張寬幅畫布。<br>
+          <strong>來源與支持的主張：</strong>依據 <a href="#ref-1">[1]</a> Brown 與 Lowe 經典全景拼接論文，相鄰影格可透過二維透視單應性矩陣與 RANSAC 特徵配對精準對齊；依據 <a href="#ref-3">[3]</a> OpenCV 與 <a href="#ref-4">[4]</a> scikit-image 空間變換階層說明，不同感測器或醫療影像亦可依形變複雜度選用剛體、仿射或透視模型完成座標對位。
+        </li>
       </ol>
     </section>
 
     <section>
-      <h2>延伸閱讀：至少五項附註資源</h2>
-      <p>每項須附完整標題、作者／組織、類型、年份（如有）、有效 DOI／網址、支持概念與閱讀理由。至少一項須為權威技術資料（候選與查核紀錄見 <code>section3/working/01_resources_and_verification.md</code>）。</p>
+      <h2>延伸閱讀：五項附註資源</h2>
+      <p>以下完整標註本頁所有已查證引用之權威學術論文、官方開源函式庫文件與繁體中文圖文實作教學，編號 1–5 與內文引用標記一致（核對紀錄見 <code>section3/working/01_resources_and_verification.md</code>）：</p>
       <ol>
-        <li>[R1] 待填：標題｜作者／組織｜類型與年份｜DOI／網址｜支持概念｜閱讀理由</li>
-        <li>[R2] 待填：標題｜作者／組織｜類型與年份｜DOI／網址｜支持概念｜閱讀理由</li>
-        <li>[R3] 待填：標題｜作者／組織｜類型與年份｜DOI／網址｜支持概念｜閱讀理由</li>
-        <li>[R4] 待填：標題｜作者／組織｜類型與年份｜DOI／網址｜支持概念｜閱讀理由</li>
-        <li>[R5] 待填：標題｜作者／組織｜類型與年份｜DOI／網址｜支持概念｜閱讀理由</li>
+        <li id="ref-1">
+          <strong><em>Automatic Panoramic Image Stitching using Invariant Features</em>（<em>International Journal of Computer Vision</em>, Vol. 74, No. 1, pp. 59–73）</strong><br>
+          <strong>作者／組織：</strong>Matthew Brown &amp; David G. Lowe（Springer / <em>International Journal of Computer Vision</em>）｜<strong>類型與年份：</strong>Peer-Reviewed Scientific Journal Paper（同儕審查經典期刊論文，一手權威資料），2007｜<strong>DOI／網址：</strong><a href="https://link.springer.com/article/10.1007/s11263-006-0002-3" target="_blank" rel="noopener noreferrer">https://link.springer.com/article/10.1007/s11263-006-0002-3</a>｜<a href="https://doi.org/10.1007/s11263-006-0002-3" target="_blank" rel="noopener noreferrer">https://doi.org/10.1007/s11263-006-0002-3</a><br>
+          <strong>支持概念：</strong>以真實全景圖（Panorama Stitching）管線展示如何透過特徵點配對與 RANSAC 估計相鄰影像間的 2D 單應性矩陣（Homography），並將多張影像經幾何投影變換至統一畫布（支撐透視變換比較表與全景拼接應用案例）。<br>
+          <strong>閱讀理由：</strong>讀懂現代手機與相機「自動全景模式」背後的經典演算法論文，看清課本裡的 3×3 透視變換矩陣如何把多張重疊照片無縫對齊成一張寬視野全景圖。
+        </li>
+        <li id="ref-2">
+          <strong><em>Geometric Rectification of Camera-Captured Document Images</em>（<em>IEEE Transactions on Pattern Analysis and Machine Intelligence</em>, Vol. 30, No. 4, pp. 591–605）</strong><br>
+          <strong>作者／組織：</strong>Jian Liang, Daniel DeMenthon &amp; David Doermann（IEEE）｜<strong>類型與年份：</strong>Peer-Reviewed Scientific Journal Paper（IEEE TPAMI 頂尖期刊論文，一手權威資料），2008｜<strong>DOI／網址：</strong><a href="https://ieeexplore.ieee.org/document/4359339" target="_blank" rel="noopener noreferrer">https://ieeexplore.ieee.org/document/4359339</a>｜<a href="https://doi.org/10.1109/TPAMI.2007.70724" target="_blank" rel="noopener noreferrer">https://doi.org/10.1109/TPAMI.2007.70724</a><br>
+          <strong>支持概念：</strong>針對手持相機拍攝紙本文件產生的透視歪斜與表面幾何變形，說明幾何校正（Geometric Rectification）如何恢復正面平攤版面以大幅提升文字可讀性與 OCR 辨識準確度（直接支撐文件掃描與透視校正案例）。<br>
+          <strong>閱讀理由：</strong>看到行動掃描 App 與文件辨識系統面對的真實透視與幾何畸變難題，理解文件校正背後的投影幾何建模思路。
+        </li>
+        <li id="ref-3">
+          <strong><em>Geometric Transformations of Images</em>（<em>OpenCV-Python Tutorials</em>, OpenCV 4.13.0 Official Documentation）</strong><br>
+          <strong>作者／組織：</strong>OpenCV Team｜<strong>類型與年份：</strong>Official Open-Source Library Documentation &amp; Code Tutorial（官方開源電腦視覺函式庫文件），Ongoing (OpenCV 4.13.0)｜<strong>網址：</strong><a href="https://docs.opencv.org/4.13.0/da/d6e/tutorial_py_geometric_transformations.html" target="_blank" rel="noopener noreferrer">https://docs.opencv.org/4.13.0/da/d6e/tutorial_py_geometric_transformations.html</a><br>
+          <strong>支持概念：</strong>涵蓋五大空間變換之矩陣構造與實作 API，具體示範縮放（<code>cv.resize</code> 與插值旗標，銜接第 2 章）、平移、旋轉（<code>cv.getRotationMatrix2D</code>）、3 點仿射（<code>cv.getAffineTransform</code> 與 2×3 <code>cv.warpAffine</code>）及 4 點透視（<code>cv.getPerspectiveTransform</code> 與 3×3 <code>cv.warpPerspective</code>）。<br>
+          <strong>閱讀理由：</strong>直接對照數學公式與精簡可執行官方程式碼，立刻看懂仿射為何只需 3 組點、透視為何需要 4 組點，並能動手把歪斜的平面圖形拉正。
+        </li>
+        <li id="ref-4">
+          <strong><em>Types of homographies</em>（<em>scikit-image Official Documentation &amp; Gallery</em>）</strong><br>
+          <strong>作者／組織：</strong>scikit-image Development Team｜<strong>類型與年份：</strong>Official Open-Source Library Visual Documentation（官方科學影像函式庫圖文範例），Ongoing (Stable Release)｜<strong>網址：</strong><a href="https://scikit-image.org/docs/stable/auto_examples/transform/plot_transform_types.html" target="_blank" rel="noopener noreferrer">https://scikit-image.org/docs/stable/auto_examples/transform/plot_transform_types.html</a><br>
+          <strong>支持概念：</strong>依複雜度遞增圖解對照歐氏（<code>EuclideanTransform</code>）、相似（<code>SimilarityTransform</code>）、仿射（<code>AffineTransform</code>）與投影（<code>ProjectiveTransform</code>）所保留之幾何不變量差異，並以 <code>skimage.transform.warp(img, tform.inverse)</code> 明確解釋反向映射（Inverse Mapping）的重建機制。<br>
+          <strong>閱讀理由：</strong>免安裝環境即可並排看到同一張影像經過歐氏、相似、仿射、透視四種變換後的視覺結果，並透過官方白話解說徹底理解為何呼叫 <code>warp()</code> 時必須傳入 <code>tform.inverse</code>。
+        </li>
+        <li id="ref-5">
+          <strong>《OpenCV 教學：影像的幾何變形（仿射變換與透視變換）》</strong><br>
+          <strong>作者／組織：</strong>STEAM 教育學習網（OXXO.STUDIO）｜<strong>類型與年份：</strong>Chinese Visual Programming Tutorial（繁體中文圖文程式實作教學），Ongoing｜<strong>網址：</strong><a href="https://steam.oxxostudio.tw/category/python/ai/opencv-warp-affine.html" target="_blank" rel="noopener noreferrer">https://steam.oxxostudio.tw/category/python/ai/opencv-warp-affine.html</a><br>
+          <strong>支持概念：</strong>以繁體中文搭配實拍圖片講解 <code>cv2.warpAffine()</code>（2×3 平移、旋轉中心與角度、3 點仿射）與 <code>cv2.warpPerspective()</code>（4 點透視校正），支撐核心變換概念、比較表與文件拉正實務。<br>
+          <strong>閱讀理由：</strong>圖文步驟清楚零門檻，能快速將理論上的平移、旋轉、仿射與透視四點校正對應到實際圖片變形效果，特別適合初學者複習與口頭報告前快速核對實作流程。
+        </li>
       </ol>
     </section>
 
     <section>
       <h2>與其他章節的關係</h2>
       <ul>
-        <li><a href="section-2.html">第 2 章｜Image Resizing and Interpolation（影像縮放與內插）</a>：待填：說明反向映射落在非整數座標時為何需要插值重取樣。</li>
-        <li><a href="section-6.html">第 6 章｜Efficient Multimedia Processing（高效率多媒體處理）</a>：待填：說明非連續記憶體存取與 GPU 紋理快取對幾何變形效能的影響。</li>
+        <li><a href="section-2.html">第 2 章｜Image Resizing and Interpolation（影像縮放與內插）</a>：反向映射推算出的原圖座標常落在非整數位置，必須呼叫第 2 章的內插濾波核來估算像素顏色。</li>
+        <li><a href="section-6.html">第 6 章｜Efficient Multimedia Processing（高效率多媒體處理）</a>：透視變形會打破連續的記憶體讀取順序並增加逐像素除法，需要第 6 章探討的繪圖處理器紋理快取來加速。</li>
       </ul>
 
       <h2>學習反思</h2>
-      <p>待填：約 100–150 字；包含主要心得、一項限制或常見誤解、以及一項已查證的主張及其來源。</p>
+      <p>以前總以為把糊掉的截圖放大就能變清楚，實際做完才發現內插只是靠周圍格子猜顏色，根本沒辦法無中生有。硬調銳利反而會在文字邊緣擠出假光暈，參考範圍變大也會拖慢第 6 章談的運算速度；平常縮圖拍條紋衣服會出現波浪紋，則是沒先配合第 1 章的取樣觀念做過濾。翻過 Pillow 跟 ImageMagick 資料後，我確認 Lanczos 最清楚卻最慢，縮圖用區域平均才不會起波紋</p>
 
       <h2>AI and Source Use</h2>
-      <p>待填：使用的 AI 工具與用途；若未使用也請註明，並說明如何查證資料。</p>
+      <p>使用 AI 輔助查詢資料、翻譯英文、修正文案。</p>
     </section>
   </main>
   <footer>Introduction to Multimedia Communications · Topic #3 Learning Hub（骨架版本）</footer>
