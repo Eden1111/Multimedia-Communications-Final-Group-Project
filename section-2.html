@@ -71,7 +71,7 @@
         <img src="images/resizing_interpolation_mindmap(2).png" alt="自製心智圖：影像縮放演算法選用決策樹（下取樣與上取樣之內插演算法選擇流程）" style="width: 100%; height: auto;">
         <figcaption>
           <strong>圖 3（自製概念心智圖 — 影像縮放演算法選用決策樹）：</strong>依「下取樣（縮小圖片）」與「上取樣（放大圖片）」分流，整合防摩爾紋（<code>INTER_AREA</code>）、像素風硬邊（最近鄰）、即時速度優先（雙線性）、畫質速度均衡（雙三次）與高銳利防光暈（Lanczos／Mitchell）之選用決策流程（<a href="images/resizing_interpolation_mindmap(2).png" target="_blank" rel="noopener noreferrer">點此檢視原尺寸大圖</a>）。<br>
-          <strong>作者：</strong>待填（Student 2）｜<strong>繪製工具：</strong>使用 <a href="https://markmap.js.org/" target="_blank" rel="noopener noreferrer">Markmap（https://markmap.js.org/）</a> 自行繪製｜<strong>內容參考來源：</strong>延伸閱讀 <a href="#ref-1">[1]</a>–<a href="#ref-5">[5]</a>
+          <strong>繪製工具：</strong>使用 <a href="https://markmap.js.org/" target="_blank" rel="noopener noreferrer">Markmap（https://markmap.js.org/）</a> 自行繪製｜<strong>內容參考來源：</strong>延伸閱讀 <a href="#ref-1">[1]</a>–<a href="#ref-5">[5]</a>
         </figcaption>
       </figure>
 
@@ -124,8 +124,16 @@
 
       <h2>實際應用</h2>
       <ol>
-        <li>案例一：網頁與社群平台批次縮圖生成；來源與支持的主張：待填。</li>
-        <li>案例二：待填；來源與支持的主張：待填。</li>
+        <li>
+          <strong>案例一：網頁與社群平台批次縮圖生成</strong><br>
+          將高解析度照片縮小為多種尺寸縮圖時，必須在抑制細紋摩爾紋、避免文字邊緣光暈與伺服器運算速度之間取得平衡。<br>
+          <strong>來源與支持的主張：</strong>依據 <a href="#ref-3">[3]</a> OpenCV 實作教學，縮小時採用像素區域平均的 <code>INTER_AREA</code> 可有效避免摩爾紋混疊；依據 <a href="#ref-2">[2]</a> Pillow 官方比較表，Lanczos 具備最高下取樣畫質但執行速度最慢，系統須在畫質與吞吐量間權衡；依據 <a href="#ref-5">[5]</a> ImageMagick 指南，面對容易產生振鈴光暈的銳利文字或圖表，建議改用較溫和的 Mitchell 濾波器。
+        </li>
+        <li>
+          <strong>案例二：即時視訊預覽與復古像素風遊戲渲染</strong><br>
+          前者要求低延遲流暢度，後者則要求保留設計師繪製的清晰方塊硬邊而不致模糊。<br>
+          <strong>來源與支持的主張：</strong>依據 <a href="#ref-2">[2]</a> Pillow 官方比較表與 <a href="#ref-3">[3]</a> OpenCV 教學，即時管線預設採用雙線性插值 <code>INTER_LINEAR</code> 以低運算成本換取平滑過渡，而像素風圖形則刻意選用最近鄰插值 <code>INTER_NEAREST</code> 保留方塊邊界；若為靜態照片放大，則依據 <a href="#ref-1">[1]</a> Keys 論文與 <a href="#ref-4">[4]</a> IPOL 評測採用雙三次或 Lanczos 維持自然漸層。
+        </li>
       </ol>
     </section>
 
