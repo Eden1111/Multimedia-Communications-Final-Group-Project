@@ -23,70 +23,202 @@
       </nav>
   </header>
   <main>
-    <section class="notice">
-      <strong>骨架提示：</strong>本頁已套用課程範本架構並嵌入本章原創概念圖。詳細中文初稿與已查證參考來源請見 <code>section4/working/02_draft_zh.md</code> 與 <code>section4/working/01_resources_and_verification.md</code>，定稿時請以正式內容取代以下「待填」提示並刪除此區塊。
-    </section>
 
     <section>
       <h2>章節主題與負責人</h2>
-      <p><strong>章節名稱：</strong>Section 4 — Frequency-Domain Transformations（頻域轉換）｜<strong>姓名：</strong>待填｜<strong>學號：</strong>待填</p>
+      <p><strong>章節名稱：</strong>Section 4 — Frequency-Domain Transformations（頻域轉換）｜<strong>姓名：</strong>莊弘詣｜<strong>學號：</strong>1140424</p>
       <p class="tag"><strong>涵蓋範圍：</strong>DFT, DCT, DWT; spatial vs frequency representation and practical applications.</p>
 
       <h2>核心概念</h2>
-      <p>待填：用自己的話說明本章核心技術原理、關鍵概念與適用情境（詳見 <code>section4/working/02_draft_zh.md</code>）。</p>
+      <h3>空間域／時域與頻率域表示</h3>
+      <p>在空間域（影像像素）或時域（聲音波形）中，資料記錄的是每個位置或時間點的強度值；透過頻域轉換，系統可以將複雜訊號拆解成不同頻率的波——低頻代表平滑背景與整體輪廓，高頻則對應銳利邊緣、細微紋理與雜訊，可以讓後續濾波、分析與壓縮更有效率。</p>
 
-      <h2>自製概念圖</h2>
+      <h3>1. DFT 與 FFT</h3>
+      <p>DFT（離散傅立葉轉換）是將複雜的波形拆解成大量不同頻率的 sin 與 cos 波疊加，讓系統能分離出特定頻率並針對性地處理；例如濾除音訊中人耳不敏感的過高或過低頻率成分，以此在盡量不影響聽感的前提下配合後續處理減小資料量。由於 DFT 統計的是整段區間的總和，因此只能得知訊號包含哪些頻率，無法得知該頻率具體在什麼時間或位置出現；且計算涉及複數，運算負擔較大。FFT（快速傅立葉轉換）則是計算 DFT 的高效演算法，可將時間複雜度從 <em>O</em>(<em>N</em><sup>2</sup>) 降至 <em>O</em>(<em>N</em> log <em>N</em>)。</p>
+
+      <h3>2. DCT</h3>
+      <p>DCT（離散餘弦轉換）只使用不同頻率的實數 cos 波來拆解訊號，能將重要資訊高度集中在少數低頻係數。以 JPEG 影像壓縮為例，DCT 本身只是可逆的轉換，真正壓低檔案大小的是後續透過量化捨棄人眼較難察覺的高頻係數，在盡量維持視覺品質的同時大幅減少資料量。與 DFT 相同，DCT 本身也無法得知頻率的具體位置，實務上常將影像切成小方塊（如 8×8）各自處理，因此壓縮率過高時，方塊交界處容易出現明顯的馬賽克感。由於只處理實數而不含複數，運算資料量較低，同樣可透過快速演算法將複雜度降至 <em>O</em>(<em>N</em> log <em>N</em>)。</p>
+
+      <h3>3. DWT</h3>
+      <p>DWT（離散小波轉換）與前兩者不同，不使用無限延伸的正弦或餘弦波，而是使用有起點與終點、且可拉長或壓縮的小波來拆解訊號：拉長的小波負責捕捉低頻的整體輪廓，壓縮變短的小波則負責捕捉高頻的局部細節。因此 DWT 能同時得知頻率與具體的時間／空間位置，且整張影像處理在高壓縮率下仍能保留較銳利的邊緣，不易產生區塊效應。透過多層濾波器組拆解（每層樣本數減半），快速 DWT 的時間複雜度最低可降至 <em>O</em>(<em>N</em>)，但濾波器選擇與邊界處理在實作上較為複雜。</p>
+
+      <h2>參考概念圖與自製心智圖</h2>
       <figure>
-        <img src="images/spatial_to_frequency_transforms.svg" alt="Spatial to Frequency Domain Transformations Diagram">
-        <figcaption>原創概念圖：空間域至頻率域轉換與 DFT、DCT、DWT 特性對照（繪圖腳本見 section4/diagrams/generate_diagram.py）。（備用點陣圖：<a href="images/spatial_to_frequency_transforms.png">spatial_to_frequency_transforms.png</a>）</figcaption>
+        <img src="images/fourier_jezzamon_screenshot.jpg" alt="方波分解為多層不同頻率正弦波之傅立葉轉換示意圖" style="max-width: 480px;">
+        <figcaption>
+          <strong>圖 1（DFT／傅立葉分解）：</strong>方波波形拆解為由低頻到高頻之多層正弦波成分示意（互動動畫截圖）。<br>
+          <strong>完整標題：</strong>《傅立葉轉換的互動式介紹（<em>An Interactive Introduction to Fourier Transforms</em>，繁體中文版）》— 方波分解動畫截圖｜<strong>作者／組織：</strong>Jez Swanson｜<strong>類型：</strong>Interactive Visual Web Tutorial（開源互動視覺教學網站截圖）｜<strong>年份：</strong>2019｜<strong>網址：</strong><a href="https://www.jezzamon.com/fourier/zh-tw.html" target="_blank" rel="noopener noreferrer">https://www.jezzamon.com/fourier/zh-tw.html</a>（詳見延伸閱讀 <a href="#ref-4">[4]</a>）
+        </figcaption>
+      </figure>
+
+      <figure>
+        <img src="https://upload.wikimedia.org/wikipedia/commons/5/5e/Idct-animation.gif" alt="8×8 反向離散餘弦轉換（IDCT）逐步疊加還原英文字母 A 的動畫" style="max-width: 480px;">
+        <figcaption>
+          <strong>圖 2（DCT 能量集中與基底疊加）：</strong>8×8 反向離散餘弦轉換（IDCT）逐步疊加低頻至高頻餘弦基底以還原英文字母「A」的動畫，直觀呈現重要視覺輪廓集中於少數低頻係數的特性。<br>
+          <strong>完整標題：</strong><em>Animation of IDCT (Inverse Discrete Cosine Transformation)</em>（<code>Idct-animation.gif</code>）｜<strong>作者／組織：</strong>Hanakus（Wikimedia Commons）｜<strong>類型：</strong>Open Educational Animated Diagram（CC BY-SA 3.0 開放動畫圖表）｜<strong>年份：</strong>2011｜<strong>網址：</strong><a href="https://commons.wikimedia.org/wiki/File:Idct-animation.gif" target="_blank" rel="noopener noreferrer">https://commons.wikimedia.org/wiki/File:Idct-animation.gif</a>（詳見延伸閱讀 <a href="#ref-7">[7]</a>）
+        </figcaption>
+      </figure>
+
+      <figure>
+        <img src="https://pywavelets.readthedocs.io/en/latest/_images/camera_approx_detail.png" alt="PyWavelets 2D 離散小波轉換四子頻帶分解圖：Approximation、Horizontal detail、Vertical detail、Diagonal detail">
+        <figcaption>
+          <strong>圖 3（DWT 多解析度四子頻帶分解）：</strong>二維離散小波轉換（2D DWT）將影像拆解為低頻近似（Approximation, LL）與水平（LH）、垂直（HL）、對角（HH）三組方向細節子頻帶，同時保留頻率方向與空間位置資訊。<br>
+          <strong>完整標題：</strong><em>PyWavelets Documentation — 2D Discrete Wavelet Transform Approximation and Detail Subbands</em>（<code>camera_approx_detail.png</code>）｜<strong>作者／組織：</strong>Gregory R. Lee, Ralf Gommers, Filip Wasilewski, Kai Wohlfahrt, Aaron O'Leary（PyWavelets Developers）｜<strong>類型：</strong>Official Open-Source Software Documentation &amp; Peer-Reviewed Software Paper（官方開源技術文件與同儕審查軟體論文）｜<strong>年份：</strong>2019（論文發表年份；官方文件持續更新）｜<strong>DOI／網址：</strong><a href="https://doi.org/10.21105/joss.01237" target="_blank" rel="noopener noreferrer">https://doi.org/10.21105/joss.01237</a>｜<a href="https://pywavelets.readthedocs.io/en/latest/index.html" target="_blank" rel="noopener noreferrer">https://pywavelets.readthedocs.io/en/latest/index.html</a>（詳見延伸閱讀 <a href="#ref-6">[6]</a>）
+        </figcaption>
+      </figure>
+
+      <figure>
+        <img src="images/frequency_transforms_mindmap.jpg" alt="自製心智圖：訊號與影像頻率轉換比較（DFT/FFT、DCT、DWT）">
+        <figcaption>
+          <strong>圖 4（自製概念心智圖 — 訊號與影像頻率轉換比較）：</strong>統整 DFT／FFT、DCT 與 DWT 的核心原理、數值特性、時間／空間定位能力、時間複雜度、限制與實際應用場景。<br>
+          <strong>作者：</strong>莊弘詣（1140424）｜<strong>繪製工具：</strong>使用 <a href="https://markmap.js.org/" target="_blank" rel="noopener noreferrer">Markmap（https://markmap.js.org/）</a> 自行繪製｜<strong>內容參考來源：</strong>延伸閱讀 <a href="#ref-1">[1]</a>–<a href="#ref-6">[6]</a>
+        </figcaption>
       </figure>
 
       <h2>比較或結構化摘要</h2>
       <table>
         <tr>
           <th>比較項目</th>
-          <th>方法 / 項目 A</th>
-          <th>方法 / 項目 B</th>
+          <th>DFT</th>
+          <th>DCT</th>
+          <th>DWT</th>
         </tr>
         <tr>
-          <td>待填</td>
-          <td>待填</td>
-          <td>待填</td>
+          <td>基底與數值型別</td>
+          <td>無限延伸複數 sin／cos 波（複數輸出：幅度＋相位）</td>
+          <td>實數 cos 波（純實數資料量比DFT低）</td>
+          <td>有限長、可伸縮平移的小波</td>
+        </tr>
+        <tr>
+          <td>資訊集中度</td>
+          <td>中等</td>
+          <td><strong>極高</strong>（多數資訊集中於左上角低頻係數）</td>
+          <td><strong>高</strong></td>
+        </tr>
+        <tr>
+          <td>時間／空間</td>
+          <td><strong>無</strong>（全域統計，無法得知何時／何處）</td>
+          <td><strong>分區塊</strong>（須切成如 8×8 小方塊各自處理）</td>
+          <td><strong>可保留時間空間訊息</strong>（同時保留頻率與具體時間／空間位置）</td>
+        </tr>
+        <tr>
+          <td>時間複雜度</td>
+          <td>暴力 <em>O</em>(<em>N</em><sup>2</sup>)，FFT 降至 <em>O</em>(<em>N</em> log <em>N</em>)</td>
+          <td>快速演算法 <em>O</em>(<em>N</em> log <em>N</em>)</td>
+          <td>多層濾波器組最低可達 <em>O</em>(<em>N</em>)</td>
+        </tr>
+        <tr>
+          <td>常見限制／缺點</td>
+          <td>缺乏位置資訊、涉及複數運算導致資料量大</td>
+          <td>高壓縮率下區塊交界易產生<strong>區塊效應（馬賽克感）</strong></td>
+          <td>濾波器選擇與邊界處理實作較複雜</td>
+        </tr>
+        <tr>
+          <td>典型應用</td>
+          <td>音訊／2D 影像頻譜分析、特定頻率濾波</td>
+          <td>JPEG 等影像與視訊壓縮前端</td>
+          <td>多解析度影像分析、邊緣保留與無區塊效應壓縮</td>
         </tr>
       </table>
-      <p>表格資料來源：待填。</p>
+      <p>表格資料來源：<a href="#ref-1">[1]</a> ITU-T T.81、<a href="#ref-2">[2]</a> SciPy <code>scipy.fft</code>、<a href="#ref-3">[3]</a> OpenCV 4.13.0 DFT 教學、<a href="#ref-4">[4]</a> Jez Swanson、<a href="#ref-5">[5]</a> 3Blue1Brown、<a href="#ref-6">[6]</a> PyWavelets（Lee et al., 2019）。</p>
 
       <h2>實際應用</h2>
       <ol>
-        <li>案例一：待填；來源與支持的主張：待填。</li>
-        <li>案例二：待填；來源與支持的主張：待填。</li>
+        <li>
+          <strong>案例一：JPEG 靜態影像壓縮中的 8×8 分塊 DCT</strong><br>
+          JPEG 編碼前端先將影像切成 8×8 小區塊並執行二維前向 DCT，把 64 個像素轉為 1 個 DC 係數（代表區塊平均亮度）與 63 個 AC 係數（代表不同空間頻率的細節）。因為自然影像的能量高度集中在少數低頻係數，後續量化表便能大幅捨棄人眼不易察覺的高頻係數，在維持畫質的同時壓低檔案大小。<br>
+          <strong>來源與支持的主張：</strong><a href="#ref-1">[1]</a> ITU-T Recommendation T.81（Annex A 定義 8×8 FDCT 產出 1 個 DC 與 63 個 AC 係數，且轉換本身可逆、失真與資料縮減源自後續量化）；<a href="#ref-2">[2]</a> SciPy <code>scipy.fft</code>（實驗驗證僅保留前 20 個 DCT 係數即可高度還原波形，相對誤差約 0.1%）。
+        </li>
+        <li>
+          <strong>案例二：掃描文件傾斜偵測（2D DFT）與影像多解析度邊緣分析（2D DWT）</strong><br>
+          在電腦視覺實務中，OpenCV 透過 2D DFT 將掃描文字影像轉為中心化對數幅度頻譜，文字行排列方向會反映在頻譜亮線的旋轉角度上，藉此判斷文件是否歪斜，並先以 <code>getOptimalDFTSize()</code> 將邊長補零至 2、3、5 的倍數以發揮 FFT 效能；若任務需要同時掌握邊緣的「方向與精確位置」，則可如 PyWavelets 範例採用 2D DWT，直接把影像拆出水平（LH）、垂直（HL）與對角（HH）細節子頻帶。<br>
+          <strong>來源與支持的主張：</strong><a href="#ref-3">[3]</a> OpenCV 4.13.0 <em>Discrete Fourier Transform</em>（2D 中心化幅度頻譜偵測文字角度與補零加速 FFT）；<a href="#ref-6">[6]</a> PyWavelets（Lee et al., 2019，2D DWT 拆解 LL／LH／HL／HH 子頻帶並保留空間局部化）。
+        </li>
       </ol>
     </section>
 
     <section>
-      <h2>延伸閱讀：至少五項附註資源</h2>
-      <p>每項須附完整標題、作者／組織、類型、年份（如有）、有效 DOI／網址、支持概念與閱讀理由。至少一項須為權威技術資料（候選與查核紀錄見 <code>section4/working/01_resources_and_verification.md</code>）。</p>
+      <h2>延伸閱讀：七項附註資源</h2>
+      <p>以下完整標註本頁所有引用之外部技術標準、官方開源文件、電腦視覺教學、互動網頁、科普動畫、同儕審查軟體論文與開放授權圖表來源，編號 1–7 與內文引用標記一致：</p>
       <ol>
-        <li>[R1] 待填：標題｜作者／組織｜類型與年份｜DOI／網址｜支持概念｜閱讀理由</li>
-        <li>[R2] 待填：標題｜作者／組織｜類型與年份｜DOI／網址｜支持概念｜閱讀理由</li>
-        <li>[R3] 待填：標題｜作者／組織｜類型與年份｜DOI／網址｜支持概念｜閱讀理由</li>
-        <li>[R4] 待填：標題｜作者／組織｜類型與年份｜DOI／網址｜支持概念｜閱讀理由</li>
-        <li>[R5] 待填：標題｜作者／組織｜類型與年份｜DOI／網址｜支持概念｜閱讀理由</li>
+        <li id="ref-1">
+          <strong><em>ITU-T Recommendation T.81 (ISO/IEC 10918-1): Information technology — Digital compression and coding of continuous-tone still images — Requirements and guidelines</em></strong><br>
+          <strong>作者／組織：</strong>International Telecommunication Union (ITU-T) / ISO/IEC｜<strong>類型與年份：</strong>International Technical Standard（國際技術標準，一手權威資料），1992｜<strong>網址：</strong><a href="https://www.itu.int/rec/T-REC-T.81-199209-I/en" target="_blank" rel="noopener noreferrer">https://www.itu.int/rec/T-REC-T.81-199209-I/en</a><br>
+          <strong>支持概念：</strong>Annex A 所定義之 8×8 區塊位準平移、二維 FDCT/IDCT（1 個 DC 與 63 個 AC 係數），以及「DCT 本身可逆、資料減量與失真源自後續量化」的核心原理（對應內文 DCT 說明、比較表、案例一與學習反思）。<br>
+          <strong>閱讀理由：</strong>直接對照真實國際標準如何將 DCT 公式落實到全球通用的 JPEG 影像編碼前端，釐清轉換與量化的工程分工。
+        </li>
+        <li id="ref-2">
+          <strong><em>Fourier Transforms (<code>scipy.fft</code>)</em>（<em>SciPy Official User Guide / Tutorial</em>）</strong><br>
+          <strong>作者／組織：</strong>SciPy Community｜<strong>類型與年份：</strong>Official Open-Source Software Documentation（官方開源科學運算文件），Ongoing (Stable Release)｜<strong>網址：</strong><a href="https://docs.scipy.org/doc/scipy/tutorial/fft.html" target="_blank" rel="noopener noreferrer">https://docs.scipy.org/doc/scipy/tutorial/fft.html</a><br>
+          <strong>支持概念：</strong>1D/2D FFT 與 Type I–IV DCT（特別是標準 Type-II DCT）之數學與程式實作，並透過僅留少量低頻係數即可高保真重建波形的實驗展示 DCT 能量集中性（對應比較表與案例一）。<br>
+          <strong>閱讀理由：</strong>透過可執行的範例與重建曲線，同時對比複數 FFT 與實數 DCT 的差異，親眼驗證 DCT 集中能量的效果。
+        </li>
+        <li id="ref-3">
+          <strong><em>Discrete Fourier Transform</em>（<em>OpenCV 4.13.0 Official Tutorials</em>）</strong><br>
+          <strong>作者／組織：</strong>OpenCV Team｜<strong>類型與年份：</strong>Official Computer Vision Code Tutorial（官方電腦視覺教學），Ongoing (OpenCV 4.13.0)｜<strong>網址：</strong><a href="https://docs.opencv.org/4.13.0/d8/d01/tutorial_discrete_fourier_transform.html" target="_blank" rel="noopener noreferrer">https://docs.opencv.org/4.13.0/d8/d01/tutorial_discrete_fourier_transform.html</a><br>
+          <strong>支持概念：</strong>2D 影像複數 DFT 輸出、對數幅度頻譜、四象限中心化、文字傾斜方向頻譜判讀，以及透過 <code>getOptimalDFTSize()</code> 補零至 2、3、5 倍數以加速 FFT 運算（對應比較表、案例二與連向第 6 章）。<br>
+          <strong>閱讀理由：</strong>學會讀懂真實影像的 2D 幅度頻譜圖，並掌握實務工程如何透過最佳尺寸補零換取 FFT 計算效能。
+        </li>
+        <li id="ref-4">
+          <strong>《傅立葉轉換的互動式介紹（<em>An Interactive Introduction to Fourier Transforms</em>，繁體中文版）》</strong><br>
+          <strong>作者／組織：</strong>Jez Swanson｜<strong>類型與年份：</strong>Interactive Visual Web Tutorial（開源互動視覺教學網頁），2019｜<strong>網址：</strong><a href="https://www.jezzamon.com/fourier/zh-tw.html" target="_blank" rel="noopener noreferrer">https://www.jezzamon.com/fourier/zh-tw.html</a><br>
+          <strong>支持概念：</strong>時域／空間域波形與頻率成分之間的直覺對應、互動聲音合成，以及捨棄高頻成分如何影響影像重建的壓縮概念（對應本頁圖 1 截圖來源與比較表）。<br>
+          <strong>閱讀理由：</strong>無須先面對複雜公式，直接動手拖曳滑桿與互動動畫，同時用視覺與聽覺理解「低頻決定輪廓、高頻決定細節」。
+        </li>
+        <li id="ref-5">
+          <strong><em>But what is the Fourier Transform? A visual introduction</em></strong><br>
+          <strong>作者／組織：</strong>Grant Sanderson（<em>3Blue1Brown</em>）｜<strong>類型與年份：</strong>Educational Animated Video（科普視覺動畫影片，含繁體中文字幕），2018｜<strong>網址：</strong><a href="https://www.youtube.com/watch?v=spUNpyF58BY" target="_blank" rel="noopener noreferrer">https://www.youtube.com/watch?v=spUNpyF58BY</a><br>
+          <strong>支持概念：</strong>透過將訊號纏繞在複數平面圓周求質心的視覺幾何模型，直覺說明傅立葉轉換如何從混合波形中萃取各頻率的振幅與相位（對應 DFT 核心原理與比較表）。<br>
+          <strong>閱讀理由：</strong>用 20 分鐘高品質視覺動畫徹底建立複數頻域分析背後的幾何直覺，大幅降低學習傅立葉公式的門檻。
+        </li>
+        <li id="ref-6">
+          <strong><em>PyWavelets: A Python package for wavelet analysis</em> &amp; <em>2D Forward and Inverse Discrete Wavelet Transform</em></strong><br>
+          <strong>作者／組織：</strong>Gregory R. Lee, Ralf Gommers, Filip Wasilewski, Kai Wohlfahrt, Aaron O'Leary（PyWavelets Developers；<em>Journal of Open Source Software</em>, 4(36), 1237）｜<strong>類型與年份：</strong>Peer-Reviewed Software Paper &amp; Official Open-Source Documentation（同儕審查軟體論文與官方開源文件），2019（文件持續更新）｜<strong>DOI／網址：</strong><a href="https://doi.org/10.21105/joss.01237" target="_blank" rel="noopener noreferrer">https://doi.org/10.21105/joss.01237</a>｜<a href="https://pywavelets.readthedocs.io/en/latest/ref/dwt-discrete-wavelet-transform.html" target="_blank" rel="noopener noreferrer">https://pywavelets.readthedocs.io/en/latest/ref/dwt-discrete-wavelet-transform.html</a><br>
+          <strong>支持概念：</strong>離散小波轉換（DWT）之多層次濾波器組分解、空間—頻率局部化，以及 2D 影像拆分為低頻近似（LL）與水平（LH）、垂直（HL）、對角（HH）細節子頻帶之實務範例（對應本頁圖 3 來源、比較表、案例二與連向第 6 章）。<br>
+          <strong>閱讀理由：</strong>結合具 DOI 的同儕審查論文與清楚的 2D DWT 範例圖，讓讀者直接看見小波如何在保留邊緣空間位置的同時分離不同方向與尺度的頻率細節。
+        </li>
+        <li id="ref-7">
+          <strong><em>Animation of IDCT (Inverse Discrete Cosine Transformation)</em>（<code>Idct-animation.gif</code>）</strong><br>
+          <strong>作者／組織：</strong>Hanakus（Wikimedia Commons）｜<strong>類型與年份：</strong>Open Educational Animated Diagram（開放授權動畫圖表，CC BY-SA 3.0），2011｜<strong>網址：</strong><a href="https://commons.wikimedia.org/wiki/File:Idct-animation.gif" target="_blank" rel="noopener noreferrer">https://commons.wikimedia.org/wiki/File:Idct-animation.gif</a><br>
+          <strong>支持概念：</strong>8×8 反向離散餘弦轉換（IDCT）依序將低頻至高頻餘弦基底疊加還原影像區塊的視覺化過程，直觀呈現低頻係數承載主要輪廓資訊的特性（對應本頁圖 2 來源與 DCT 核心概念）。<br>
+          <strong>閱讀理由：</strong>以動態方式一步步拆解 2D DCT 基底如何組合成清晰文字輪廓，讓初學者無須先看矩陣公式即可理解 JPEG 能量集中原理。
+        </li>
       </ol>
     </section>
 
     <section>
       <h2>與其他章節的關係</h2>
       <ul>
-        <li><a href="section-1.html">第 1 章｜Digital Multimedia Representation（數位多媒體表示）</a>：待填：說明取樣率與離散訊號表示如何決定頻譜分析範圍。</li>
-        <li><a href="section-6.html">第 6 章｜Efficient Multimedia Processing（高效率多媒體處理）</a>：待填：說明 FFT 與快速轉換演算法如何降低運算複雜度。</li>
+        <li><a href="section-1.html">section1｜Digital Multimedia Representation（數位多媒體表示）</a>：頻域轉換處理的輸入資料，是經過section取樣與量化後的離散訊號；取樣率決定離散頻譜的最高頻率上限，若取樣不足產生混疊，則無法還原原始高頻資訊。</li>
+        <li><a href="section-6.html">section6｜Efficient Multimedia Processing（高效率多媒體處理）</a>：實際上 <em>O</em>(<em>N</em><sup>2</sup>) 的DFT無法暴力運算，因此需要演算法與實作優化——例如改用 <em>O</em>(<em>N</em> log <em>N</em>) 的 FFT、將影像邊長補零至 2、3、5 的倍數（<a href="#ref-3">[3]</a>）、以 8×8 小區塊做實數 DCT（<a href="#ref-1">[1]</a>），或透過多層濾波器組達成 <em>O</em>(<em>N</em>) 的快速 DWT（<a href="#ref-6">[6]</a>），詳細的運算複雜度與效能取捨在第 6 章進一步延伸。</li>
       </ul>
 
       <h2>學習反思</h2>
-      <p>待填：約 100–150 字；包含主要心得、一項限制或常見誤解、以及一項已查證的主張及其來源。</p>
+      <p>這次期末報告讓我更加認識了 DFT、DCT、DWT，雖然還沒有搞明白確切的數學關係，但是學習到了這三個的原理以及作用。例如 DFT，雖然數學的運算上很複雜，但是單純論原理以及為什麼要這樣卻沒那麼難理解，這次專題讓我為以後更詳細的學習相關的知識打下一些基礎。常見的迷思是做完 DFT 或是 DCT 之後檔案就會變小，但其實這只是讓我們可以抓出可以捨去掉的部分，查詢 ITU-T T.81（<a href="#ref-1">[1]</a>）之後得知，真正縮小資料量的是後續的量化，且 DFT 無法得知確切的時間與位置訊息是一大限制。</p>
 
       <h2>AI and Source Use</h2>
-      <p>待填：使用的 AI 工具與用途；若未使用也請註明，並說明如何查證資料。</p>
+      <p>使用 AI 協助查詢、架設網站的結構、翻譯、修正文案的錯誤，原稿在下方。</p>
+      <p>
+        <strong>原始初稿檔案：</strong>
+        <a href="section4/DFT_DCT_DWT%E5%88%9D%E7%A8%BF.docx" download="DFT_DCT_DWT初稿.docx">下載 DFT_DCT_DWT初稿.docx</a>
+      </p>
+      <details>
+        <summary>展開檢視原始初稿文字（DFT_DCT_DWT初稿.docx）</summary>
+        <div style="margin-top: 0.8rem; padding: 1rem; background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 8px;">
+          <p><strong>DFT與FFT</strong></p>
+          <p>DFT(離散傅立葉變換)是將複雜的波型拆解成大量的sin波和cos波疊加，可以把分出特定頻率的波再針對性地進行處理。<br>
+          由於DFT統計的是整段時間的總和，因此只能得到有哪些頻率但是無法得知具體再什麼時間出現，且計算包含複數資料量較大<br>
+          FFT(快速傅立葉變換)是計算DFT的一種演算法可以將時間複雜度從O(N²)壓至<em>O</em>(<em>N</em> log <em>N</em>)</p>
+          <p><strong>DCT</strong></p>
+          <p>DCT(離散餘弦變換)是只使用不同頻率的cos波來拆解訊號，可以將重要的資訊集中在低頻係數。例如JPEG圖片壓縮就是捨棄掉人眼較難觀察到的高頻訊息，在盡可能保持視覺效果的同時壓低文件大小<br>
+          與DFT相同，DCT也無法得知頻率的具體位置，所以需要切成小方塊在各自處理，因此壓縮率過高時方塊的交界處會出現明顯的馬賽克感D<br>
+          由於只處理實數不處理複數，因此計算與資料量比DFT小且也可以將時間複雜度降至<em>O</em>(<em>N</em> log <em>N</em>)</p>
+          <p><strong>DWT</strong></p>
+          <p>DWT(離散小波變換)相比前面兩個不使用無限延長的波，而是使用有起點與終點的波來拆解訊號，且波可以拉長或是壓縮。拉長的波可以負責低頻的整體輪廓，壓縮短的波則可以負責高頻的細節。<br>
+          相比前兩個DWT可以得知具體的時間與位置訊息，且高壓縮率時可以保留較銳利的邊緣。<br>
+          透過多層拆解最低可以將時間複雜度降至O(N)，但是實作上較為困難</p>
+        </div>
+      </details>
     </section>
   </main>
   <footer>Introduction to Multimedia Communications · Topic #3 Learning Hub（骨架版本）</footer>
