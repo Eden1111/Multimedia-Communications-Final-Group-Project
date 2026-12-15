@@ -20,75 +20,179 @@
         <a href="section-6.html">第 6 章</a>
         <a href="resources.html">資源庫</a>
         <a href="contributions.html">分工紀錄</a>
+        <a class="lang-switch" href="en/section-5.html" lang="en">English</a>
       </nav>
   </header>
   <main>
-    <section class="notice">
-      <strong>骨架提示：</strong>本頁已套用課程範本架構並嵌入本章原創概念圖。詳細中文初稿與已查證參考來源請見 <code>section5/working/02_draft_zh.md</code> 與 <code>section5/working/01_resources_and_verification.md</code>，定稿時請以正式內容取代以下「待填」提示並刪除此區塊。
-    </section>
 
     <section>
       <h2>章節主題與負責人</h2>
-      <p><strong>章節名稱：</strong>Section 5 — Color-Space Transformations（色彩空間轉換）｜<strong>姓名：</strong>待填｜<strong>學號：</strong>待填</p>
+      <p><strong>章節名稱：</strong>Section 5 — Color-Space Transformations（色彩空間轉換）｜<strong>姓名：</strong>楊豐澤｜<strong>學號：</strong>1140419</p>
       <p class="tag"><strong>涵蓋範圍：</strong>RGB, grayscale, HSV, YCbCr; color conversion, chroma subsampling, applications.</p>
 
       <h2>核心概念</h2>
-      <p>待填：用自己的話說明本章核心技術原理、關鍵概念與適用情境（詳見 <code>section5/working/02_draft_zh.md</code>）。</p>
+      <p>數位影像中的每個像素本質上只是一組離散數值（例如每通道 8-bit 的 0–255），而色彩空間（Color Space）決定了這組數值該如何詮釋亮度與顏色。色彩空間轉換並非改變畫面內容，而是依據顯示、影像分析或壓縮傳輸等不同任務需求，將相同的像素資料重新投影到最合適的座標系；其核心涵蓋四種常見色彩空間模型與色度抽樣（Chroma Subsampling）兩大機制。</p>
 
-      <h2>自製概念圖</h2>
+      <h3>1. RGB 加色模型與亮色耦合限制（RGB Additive Model）</h3>
+      <ul>
+        <li><strong>硬體原生表示：</strong>RGB（紅 Red、綠 Green、藍 Blue）採用加色混光模型，直接對應數位相機感光元件與螢幕發光原色，是數位影像擷取與顯示的基準空間。</li>
+        <li><strong>亮色耦合的缺點：</strong>RGB 將明暗資訊與色彩資訊混合在三個通道之中——只要環境光線變亮或物體落入陰影，R、G、B 三個數值就會同時改變。這不僅不利於依據顏色進行物體分割與追蹤，也無法針對人眼較不敏感的色彩細節進行獨立壓縮。</li>
+      </ul>
+
+      <h3>2. 感知加權灰階轉換（Perceptual Grayscale &amp; Luma）</h3>
+      <ul>
+        <li><strong>單通道資料縮減：</strong>Grayscale（灰階）僅保留單一亮度通道，直接將原始三通道 RGB 的資料量縮減為三分之一（約 33.3%），有效降低邊緣偵測、OCR 文件辨識等任務的運算維度。</li>
+        <li><strong>人眼視覺加權公式：</strong>正確的灰階轉換並非將 R、G、B 直接除以 3 取算術平均，而是必須反映人類視覺對綠光最敏感、紅光次之、藍光最不敏感的生理特性。例如高畫質電視國際標準 ITU-R BT.709 所定義的亮度（Luma）加權公式為 <em>Y</em>&prime; = 0.2126 <em>R</em>&prime; + 0.7152 <em>G</em>&prime; + 0.0722 <em>B</em>&prime;。</li>
+      </ul>
+
+      <h3>3. 亮色分離模型：HSV 與 YCbCr（Luminance–Chrominance Separation）</h3>
+      <ul>
+        <li><strong>HSV（非線性幾何解耦）：</strong>透過非線性幾何轉換，將 RGB 立方體重組為貼近人類直覺的圓柱表示——以 Hue（色相）描述顏色角度、Saturation（飽和度）描述色彩純度、Value（明度）描述明暗程度。由於純粹的顏色屬性（H）與亮度（V）分離，在環境照度變化時 H 通道仍相對穩定，非常適合電腦視覺的顏色選取與即時物體追蹤。</li>
+        <li><strong>YCbCr（線性亮度與色差分離）：</strong>透過線性矩陣將影像拆分為一個亮度通道（Luma, <em>Y</em>&prime;）與兩個色度通道（Chroma，<em>C</em><sub>B</sub> 藍差與 <em>C</em><sub>R</sub> 紅差）。這種線性亮色分離設計讓視訊與影像編碼系統得以順應人眼視覺特性，分別為亮度與色度配置不同的空間解析度。</li>
+      </ul>
+
+      <h3>4. 色度抽樣與品質／資料量的基礎權衡（Chroma Subsampling）</h3>
+      <ul>
+        <li><strong>人類視覺基礎：</strong>人類視覺系統對明暗細節與邊緣（亮度變化）的空間解析度遠高於對色彩變化的敏感度。因此影像轉為 YCbCr 後，系統可在完整保留 <em>Y</em>&prime; 解析度的前提下，大幅降低 <em>C</em><sub>B</sub> 與 <em>C</em><sub>R</sub> 的空間採樣密度，稱為色度抽樣（Chroma Subsampling）。</li>
+        <li><strong><em>J</em>:<em>a</em>:<em>b</em> 抽樣規格與頻寬縮減：</strong>業界以 <em>J</em>:<em>a</em>:<em>b</em> 描述在寬 4 像素、高 2 像素的參考區塊（共 8 個亮度樣本）中，第一列保留 <em>a</em> 組、第二列保留 <em>b</em> 組色度樣本：
+          <ul>
+            <li><strong>4:4:4（無抽樣）：</strong>每像素保有完整 <em>Y</em>&prime;、<em>C</em><sub>B</sub>、<em>C</em><sub>R</sub>（區塊共 8+8+8 = 24 樣本，原始資料量 100%），邊緣最銳利。</li>
+            <li><strong>4:2:2（水平減半）：</strong>色度水平解析度減半、垂直維持全解析度（共 8+4+4 = 16 樣本，原始資料量降為 66.7%，節省約 33%），常見於專業廣播與攝影機錄製。</li>
+            <li><strong>4:2:0（水平與垂直皆減半）：</strong>每 2×2 像素共用一組 <em>C</em><sub>B</sub>／<em>C</em><sub>R</sub>（共 8+2+2 = 12 樣本，原始資料量降為 50%，直接節省 50%），為線上影音串流與消費級視訊的主流格式。</li>
+          </ul>
+        </li>
+        <li><strong>畫質與資料量的實務取捨：</strong>4:2:0 在自然動態影像中能以極低視覺代價直接砍半原始樣本量，但並非毫無限制——當畫面包含電腦桌面或螢幕錄影的高對比細彩色文字時，共用色度會造成明顯的模糊與色邊（Color Fringing），因此文字閱讀與圖形編輯仍須採用無抽樣的 4:4:4。</li>
+      </ul>
+
+      <h2>自製概念心智圖</h2>
       <figure>
-        <img src="images/color_space_and_chroma_subsampling.svg" alt="Color Space Transformations and Chroma Subsampling Diagram">
-        <figcaption>原創概念圖：RGB、Grayscale、HSV、YCbCr 色彩模型與 4:4:4 / 4:2:2 / 4:2:0 色度抽樣比較（繪圖腳本見 section5/diagrams/generate_diagram.py）。（備用點陣圖：<a href="images/color_space_and_chroma_subsampling.png">color_space_and_chroma_subsampling.png</a>）</figcaption>
+        <img src="images/section5markmap.jpg" alt="自製心智圖：色彩空間轉換與色度抽樣（RGB、Grayscale、HSV、YCbCr 與 Chroma Subsampling）" style="width: 100%; height: auto;">
+        <figcaption>
+          <strong>自製概念心智圖（色彩空間轉換與色度抽樣總覽）：</strong>統整 RGB、Grayscale、HSV、YCbCr 四種常見色彩空間之通道定義、亮色分離與應用，以及 4:4:4／4:2:2／4:2:0 色度抽樣規格與畫質頻寬取捨（<a href="images/section5markmap.jpg" target="_blank" rel="noopener noreferrer">點此檢視原尺寸大圖</a>）。<br>
+          <strong>作者：</strong>楊豐澤（1140419）｜<strong>繪製工具：</strong>使用 <a href="https://markmap.js.org/" target="_blank" rel="noopener noreferrer">Markmap（https://markmap.js.org/）</a> 自行繪製｜<strong>內容參考來源：</strong>延伸閱讀 <a href="#ref-1">[1]</a>–<a href="#ref-5">[5]</a>
+        </figcaption>
       </figure>
 
       <h2>比較或結構化摘要</h2>
       <table>
         <tr>
           <th>比較項目</th>
-          <th>方法 / 項目 A</th>
-          <th>方法 / 項目 B</th>
+          <th>RGB</th>
+          <th>Grayscale</th>
+          <th>HSV</th>
+          <th>YCbCr</th>
         </tr>
         <tr>
-          <td>待填</td>
-          <td>待填</td>
-          <td>待填</td>
+          <td><strong>通道定義</strong></td>
+          <td>3 通道：紅（R）、綠（G）、藍（B）加色光強度</td>
+          <td>1 通道：感知加權亮度值（如 BT.709 公式 <em>Y</em>&prime; = 0.2126 <em>R</em>&prime; + 0.7152 <em>G</em>&prime; + 0.0722 <em>B</em>&prime;）</td>
+          <td>3 通道：色相（H）、飽和度（S）、明度（V）</td>
+          <td>3 通道：亮度（<em>Y</em>&prime;）與藍差（<em>C</em><sub>B</sub>）、紅差（<em>C</em><sub>R</sub>）</td>
+        </tr>
+        <tr>
+          <td><strong>亮度／色度分離</strong></td>
+          <td>否（亮度與色彩耦合於三通道）</td>
+          <td>僅保留亮度（完全捨棄色度）</td>
+          <td>是（非線性解耦色彩 H/S 與亮度 V）</td>
+          <td>是（線性矩陣分離 Luma 與 Chroma）</td>
+        </tr>
+        <tr>
+          <td><strong>資料量與頻寬優勢</strong></td>
+          <td>基準（100%，無壓縮優勢）</td>
+          <td>極高（單通道僅占 RGB 三分之一，約 33.3%）</td>
+          <td>與 RGB 相同（100%，非為壓縮設計）</td>
+          <td>高（搭配 4:2:2 省約 33%、4:2:0 省 50% 原始樣本）</td>
+        </tr>
+        <tr>
+          <td><strong>對光照變化的敏感度</strong></td>
+          <td>高（環境亮度變化會同時改變 R、G、B 數值）</td>
+          <td>中至高（直接反映照度變化，但簡化後續運算維度）</td>
+          <td>較低（照度變動主要影響 V，H 通道相對穩定）</td>
+          <td>較低（就色度而言，亮度變動集中於 <em>Y</em>&prime; 通道）</td>
+        </tr>
+        <tr>
+          <td><strong>常見限制／缺點</strong></td>
+          <td>不利於依顏色做物體分割，也無法單獨壓縮色彩細節</td>
+          <td>完全遺失色彩資訊，無法區分同亮度但不同顏色的區域</td>
+          <td>轉換為非線性運算，且數值範圍因工具而異（如 OpenCV 8-bit 的 H 為 0–179）</td>
+          <td>搭配 4:2:0 抽樣時，高對比細彩色文字易產生模糊與色邊（Color Fringing）</td>
+        </tr>
+        <tr>
+          <td><strong>典型應用</strong></td>
+          <td>螢幕顯示、數位相機擷取、原始點陣圖渲染</td>
+          <td>邊緣偵測、OCR 文件辨識、低頻寬灰階影像分析</td>
+          <td>即時彩色物件追蹤、影像色彩分割、設計軟體調色盤</td>
+          <td>HDTV 廣播、線上串流視訊（YouTube 等）、JPEG 影像壓縮管線</td>
         </tr>
       </table>
-      <p>表格資料來源：待填。</p>
+      <p>表格資料來源：<a href="#ref-1">[1]</a> ITU-R BT.709-6、<a href="#ref-2">[2]</a> OpenCV 4.13.0 官方文件 Changing Colorspaces、<a href="#ref-3">[3]</a> RTINGS.com Chroma Subsampling 實測教學、<a href="#ref-4">[4]</a> Bartosz Ciechanowski Color Spaces、<a href="#ref-5">[5]</a> YouTube Help Center 上傳編碼規格。</p>
 
       <h2>實際應用</h2>
       <ol>
-        <li>案例一：待填；來源與支持的主張：待填。</li>
-        <li>案例二：待填；來源與支持的主張：待填。</li>
+        <li>
+          <strong>案例一：數位電視廣播與線上串流視訊（YCbCr 搭配 4:2:0 頻寬節省與文字色邊取捨）</strong><br>
+          高畫質電視廣播與大型線上串流平台在「自然動態影像傳輸」與「電腦桌面文字顯示」上對色度解析度有不同需求：影音串流必須在維持主觀畫質的前提下大幅降低原始資料量，而高對比細彩色文字與圖形編輯則無法容忍色度共用帶來的邊緣失真。<br>
+          <strong>來源與支持的主張：</strong>依據 <a href="#ref-1">[1]</a> Recommendation ITU-R BT.709-6，高畫質電視廣播標準以 YCbCr 作為色差表示架構，並以亮度公式 <em>Y</em>&prime; = 0.2126 <em>R</em>&prime; + 0.7152 <em>G</em>&prime; + 0.0722 <em>B</em>&prime; 分離明暗與色彩，同時規範專業廣播常見的 4:2:2 取樣架構；依據 <a href="#ref-5">[5]</a> YouTube Help Center 上傳編碼規格，YouTube 在標準動態範圍（SDR）視訊中明確建議採用 BT.709 色彩空間搭配 4:2:0 色度抽樣；依據 <a href="#ref-3">[3]</a> RTINGS.com Chroma Subsampling 實測教學，4:2:0 在自然動態影像中能在觀眾幾乎察覺不到畫質下降的前提下，直接節省 50% 的原始通道樣本頻寬，但在電腦桌面或螢幕錄影的高對比細彩色文字（例如紅底藍字）上，因每 2×2 像素共用一組色度會產生明顯模糊與色邊（Color Fringing），因此文字閱讀與圖形編輯仍須採用無抽樣的 4:4:4。
+        </li>
+        <li>
+          <strong>案例二：電腦視覺與即時彩色物件追蹤（HSV 降低環境光照與陰影干擾）</strong><br>
+          即時影像辨識與物件追蹤在真實場景中常遭遇燈光強弱變化或物體落入陰影的干擾：若直接在 RGB／BGR 空間設定三通道數值門檻，亮暗改變會同步牽動三個通道數值而導致追蹤目標遺失，實務上須先轉換為亮色解耦的 HSV 空間以穩定提取特定顏色。<br>
+          <strong>來源與支持的主張：</strong>依據 <a href="#ref-4">[4]</a> Bartosz Ciechanowski Color Spaces，RGB 加色模型將光強度與色彩資訊耦合於三通道，環境亮度改變會使 R、G、B 數值同時偏移；依據 <a href="#ref-2">[2]</a> OpenCV 4.13.0 官方文件 Changing Colorspaces，在即時追蹤移動藍色物體的實務流程中，會先透過 <code>cv.cvtColor()</code> 將影像從 BGR 轉換為 HSV（在 OpenCV 8-bit 實作中，H 範圍為 0–179，S 與 V 範圍為 0–255），將物體的純粹顏色屬性集中於色相（Hue）通道，再以 <code>cv.inRange()</code> 設定色相區間並給予較寬鬆的飽和度與明度容許範圍，即可在環境亮度變化下穩定分離並追蹤目標物體。
+        </li>
       </ol>
     </section>
 
     <section>
-      <h2>延伸閱讀：至少五項附註資源</h2>
-      <p>每項須附完整標題、作者／組織、類型、年份（如有）、有效 DOI／網址、支持概念與閱讀理由。至少一項須為權威技術資料（候選與查核紀錄見 <code>section5/working/01_resources_and_verification.md</code>）。</p>
+      <h2>延伸閱讀：五項附註資源</h2>
+      <p>以下完整標註本頁所引用之五筆外部資源（涵蓋國際廣播電視標準、官方開源電腦視覺教學、實測對比指南、互動視覺教材與主流串流平台編碼規格），編號 1–5 與內文標記一致：</p>
       <ol>
-        <li>[R1] 待填：標題｜作者／組織｜類型與年份｜DOI／網址｜支持概念｜閱讀理由</li>
-        <li>[R2] 待填：標題｜作者／組織｜類型與年份｜DOI／網址｜支持概念｜閱讀理由</li>
-        <li>[R3] 待填：標題｜作者／組織｜類型與年份｜DOI／網址｜支持概念｜閱讀理由</li>
-        <li>[R4] 待填：標題｜作者／組織｜類型與年份｜DOI／網址｜支持概念｜閱讀理由</li>
-        <li>[R5] 待填：標題｜作者／組織｜類型與年份｜DOI／網址｜支持概念｜閱讀理由</li>
+        <li id="ref-1">
+          <strong><em>Recommendation ITU-R BT.709-6: Parameter values for the HDTV standards for production and international programme exchange</em></strong><br>
+          <strong>作者／組織：</strong>International Telecommunication Union (ITU-R)｜<strong>類型與年份：</strong>International Technical Standard（國際廣播電視技術標準，一手權威資料），2015｜<strong>網址：</strong><a href="https://www.itu.int/rec/R-REC-BT.709/en" target="_blank" rel="noopener noreferrer">https://www.itu.int/rec/R-REC-BT.709/en</a><br>
+          <strong>支持概念：</strong>定義高畫質電視（HDTV）標準原色、亮度加權係數（<em>Y</em>&prime; = 0.2126 <em>R</em>&prime; + 0.7152 <em>G</em>&prime; + 0.0722 <em>B</em>&prime;）、YCbCr 色差轉換架構與專業製作 4:2:2 取樣規範（支撐核心概念、比較表、案例一與學習反思）。<br>
+          <strong>閱讀理由：</strong>直接查證現代高畫質視訊與灰階感知加權公式的官方標準出處，理解為何綠光權重高達 71.52%。
+        </li>
+        <li id="ref-2">
+          <strong><em>Changing Colorspaces</em>（<em>OpenCV-Python Tutorials</em>, OpenCV 4.13.0 Official Documentation）</strong><br>
+          <strong>作者／組織：</strong>OpenCV Team｜<strong>類型與年份：</strong>Official Open-Source Library Documentation &amp; Code Tutorial（官方開源電腦視覺教學），Ongoing (OpenCV 4.13.0)｜<strong>網址：</strong><a href="https://docs.opencv.org/4.13.0/df/d9d/tutorial_py_colorspaces.html" target="_blank" rel="noopener noreferrer">https://docs.opencv.org/4.13.0/df/d9d/tutorial_py_colorspaces.html</a><br>
+          <strong>支持概念：</strong>示範 <code>cv.cvtColor()</code> 色彩空間轉換、OpenCV 8-bit HSV 數值範圍（H: 0–179、S/V: 0–255），以及搭配 <code>cv.inRange()</code> 進行即時彩色物件追蹤之實務步驟（支撐比較表與案例二）。<br>
+          <strong>閱讀理由：</strong>透過簡潔可執行的程式碼實作理解為何視覺追蹤常改用 HSV 空間，同時提醒不同工具間的通道數值範圍差異。
+        </li>
+        <li id="ref-3">
+          <strong><em>Chroma Subsampling: 4:4:4 vs 4:2:2 vs 4:2:0</em></strong><br>
+          <strong>作者／組織：</strong>RTINGS.com｜<strong>類型與年份：</strong>Technical Visual Guide &amp; Empirical Testing Article（實測對比技術指南），Ongoing｜<strong>網址：</strong><a href="https://www.rtings.com/tv/learn/chroma-subsampling" target="_blank" rel="noopener noreferrer">https://www.rtings.com/tv/learn/chroma-subsampling</a><br>
+          <strong>支持概念：</strong>以清晰圖解與實拍測試圖比較 4:4:4、4:2:2 與 4:2:0 在原始頻寬節省、自然影片觀感與高對比彩色細字色邊（Color Fringing）上的實務差異（支撐核心概念、比較表、案例一與學習反思）。<br>
+          <strong>閱讀理由：</strong>直接以放大實測圖片展現色度抽樣對細小彩色文字的影響，讓讀者一眼看懂何時能用 4:2:0、何時必須維持 4:4:4。
+        </li>
+        <li id="ref-4">
+          <strong><em>Color Spaces</em></strong><br>
+          <strong>作者／組織：</strong>Bartosz Ciechanowski｜<strong>類型與年份：</strong>Interactive Visual Web Tutorial（互動式視覺技術教材），2019｜<strong>網址：</strong><a href="https://ciechanow.ski/color-spaces/" target="_blank" rel="noopener noreferrer">https://ciechanow.ski/color-spaces/</a><br>
+          <strong>支持概念：</strong>以互動 3D 控件拆解 RGB 加色混合、人眼視覺感知特性、色域與 Gamma 曲線，說明 RGB 亮色耦合的本質與色彩模型轉換動機（支撐核心概念、比較表與案例二）。<br>
+          <strong>閱讀理由：</strong>不須死背數學公式，透過可即時拖曳的視覺化模型徹底看懂光學原色與數位色彩空間之間的對應關係。
+        </li>
+        <li id="ref-5">
+          <strong><em>YouTube recommended upload encoding settings</em>（<em>YouTube Help Center</em>）</strong><br>
+          <strong>作者／組織：</strong>Google / YouTube｜<strong>類型與年份：</strong>Industry Platform Technical Specification（主流影音平台官方技術規格），Ongoing｜<strong>網址：</strong><a href="https://support.google.com/youtube/answer/1722171" target="_blank" rel="noopener noreferrer">https://support.google.com/youtube/answer/1722171</a><br>
+          <strong>支持概念：</strong>明訂 SDR 串流上傳影片建議採用 BT.709 色彩空間與 4:2:0 色度向下取樣，佐證 4:2:0 為全球消費級線上串流的主流規格（支撐比較表與案例一）。<br>
+          <strong>閱讀理由：</strong>直接對照日常最常接觸的影音平台編碼規範，將課堂上的 BT.709 與 4:2:0 概念連結至真實網路串流應用。
+        </li>
       </ol>
     </section>
 
     <section>
       <h2>與其他章節的關係</h2>
       <ul>
-        <li><a href="section-1.html">第 1 章｜Digital Multimedia Representation（數位多媒體表示）</a>：待填：說明 RGB 通道位元深度與像素數值如何構成色彩轉換基礎。</li>
-        <li><a href="section-4.html">第 4 章｜Frequency-Domain Transformations（頻域轉換）</a>：待填：說明轉為 YCbCr 與色度抽樣後如何銜接 DCT/DWT 頻域壓縮與處理。</li>
+        <li><a href="section-1.html">第 1 章｜Digital Multimedia Representation（數位多媒體表示）</a>：本章的色彩空間轉換直接建立在第 1 章介紹的像素矩陣與位元深度（Bit Depth）之上；每個像素本質上是一組離散數值（例如每通道 8-bit 的 0–255），色彩空間決定了這組數值該如何詮釋亮度與顏色，並進一步透過單通道灰階或亮色分離後的色度抽樣，改變原始資料量與後續處理效率。</li>
+        <li><a href="section-4.html">第 4 章｜Frequency-Domain Transformations（頻域轉換）</a>：在實際的多媒體壓縮管線中（如 JPEG 靜態影像與 H.264、VP9、AV1 數位視訊），編碼器通常會先執行本章的 RGB 轉 YCbCr 與 4:2:0 色度抽樣，先移除人眼較不敏感的空間色彩冗餘，再將分離後的亮度（<em>Y</em>&prime;）與降採樣後的色度（<em>C</em><sub>B</sub>、<em>C</em><sub>R</sub>）通道分別送入第 4 章所探討的離散餘弦轉換（DCT）等頻域轉換步驟，以更有效率地壓縮視覺冗餘。</li>
       </ul>
 
       <h2>學習反思</h2>
-      <p>待填：約 100–150 字；包含主要心得、一項限制或常見誤解、以及一項已查證的主張及其來源。</p>
+      <p>在製作這次報告的過程中，我才真正看懂同一組像素數值為何需要不同表示方式。RGB 貼近螢幕顯示，HSV 讓顏色追蹤較不受光影干擾，而 YCbCr 則將明暗與色彩分開，方便後續壓縮。過程中也修正了我原本以為灰階只是把 R、G、B 平均的誤解，查閱 ITU-R BT.709-6（<a href="#ref-1">[1]</a>）後才知道綠色權重高達 71.52%。此外，看了 RTINGS（<a href="#ref-3">[3]</a>）的實測後也明白，4:2:0 雖能省下一半原始資料量，在彩色細字上卻會產生色邊，讓我體會到多媒體處理總是在畫質與資料量之間取捨。</p>
 
       <h2>AI and Source Use</h2>
-      <p>待填：使用的 AI 工具與用途；若未使用也請註明，並說明如何查證資料。</p>
+      <p>使用 AI 輔助查詢資料、翻譯英文、修正文案。</p>
     </section>
   </main>
-  <footer>Introduction to Multimedia Communications · Topic #3 Learning Hub（骨架版本）</footer>
+  <footer>Introduction to Multimedia Communications · Topic #3 Learning Hub</footer>
 </body>
 </html>

@@ -20,6 +20,7 @@
         <a href="section-6.html">第 6 章</a>
         <a href="resources.html">資源庫</a>
         <a href="contributions.html">分工紀錄</a>
+        <a class="lang-switch" href="en/section-2.html" lang="en">English</a>
       </nav>
   </header>
   <main>
@@ -68,10 +69,10 @@
       </figure>
 
       <figure>
-        <img src="images/resizing_interpolation_mindmap(2).png" alt="自製心智圖：影像縮放演算法選用決策樹（下取樣與上取樣之內插演算法選擇流程）" style="width: 100%; height: auto;">
+        <img src="images/section2markmap.png" alt="自製心智圖：影像縮放演算法選用決策樹（下取樣與上取樣之內插演算法選擇流程）" style="width: 100%; height: auto;">
         <figcaption>
-          <strong>圖 3（自製概念心智圖 — 影像縮放演算法選用決策樹）：</strong>依「下取樣（縮小圖片）」與「上取樣（放大圖片）」分流，整合防摩爾紋（<code>INTER_AREA</code>）、像素風硬邊（最近鄰）、即時速度優先（雙線性）、畫質速度均衡（雙三次）與高銳利防光暈（Lanczos／Mitchell）之選用決策流程（<a href="images/resizing_interpolation_mindmap(2).png" target="_blank" rel="noopener noreferrer">點此檢視原尺寸大圖</a>）。<br>
-          <strong>繪製工具：</strong>使用 <a href="https://markmap.js.org/" target="_blank" rel="noopener noreferrer">Markmap（https://markmap.js.org/）</a> 自行繪製｜<strong>內容參考來源：</strong>延伸閱讀 <a href="#ref-1">[1]</a>–<a href="#ref-5">[5]</a>
+          <strong>圖 3（自製概念心智圖 — 影像縮放演算法選用決策樹）：</strong>依「下取樣（縮小圖片）」與「上取樣（放大圖片）」分流，整合防摩爾紋（<code>INTER_AREA</code>）、像素風硬邊（最近鄰）、即時速度優先（雙線性）、畫質速度均衡（雙三次）與高銳利防光暈（Lanczos／Mitchell）之選用決策流程（<a href="images/section2markmap.png" target="_blank" rel="noopener noreferrer">點此檢視原尺寸大圖</a>）。<br>
+          <strong>作者：</strong>陳柏勳（1140448）｜<strong>繪製工具：</strong>使用 <a href="https://markmap.js.org/" target="_blank" rel="noopener noreferrer">Markmap（https://markmap.js.org/）</a> 自行繪製｜<strong>內容參考來源：</strong>延伸閱讀 <a href="#ref-1">[1]</a>–<a href="#ref-5">[5]</a>
         </figcaption>
       </figure>
 
@@ -194,12 +195,12 @@
       </ul>
 
       <h2>學習反思</h2>
-      <p>以前總以為把糊掉的截圖放大就能變清楚，實際做完才發現內插只是靠周圍格子猜顏色，根本沒辦法無中生有。硬調銳利反而會在文字邊緣擠出假光暈，參考範圍變大也會拖慢第 6 章談的運算速度；平常縮圖拍條紋衣服會出現波浪紋，則是沒先配合第 1 章的取樣觀念做過濾。翻過 Pillow 跟 ImageMagick 資料後，我確認 Lanczos 最清楚卻最慢，縮圖用區域平均才不會起波紋</p>
+      <p>以前總以為把糊掉的截圖放大就能變清楚，實際做完才發現內插只是靠周圍格子猜顏色，根本沒辦法無中生有。硬調銳利反而會在文字邊緣擠出假光暈，參考範圍變大也會拖慢第 6 章談的運算速度；平常縮圖拍條紋衣服會出現波浪紋，則是沒先配合第 1 章的取樣觀念做過濾。翻過 Pillow 跟 ImageMagick 資料後，我確認 Lanczos 最清楚卻最慢，縮圖用區域平均才不會起波紋。</p>
 
       <h2>AI and Source Use</h2>
       <p>使用 AI 輔助查詢資料、翻譯英文、修正文案。</p>
     </section>
   </main>
-  <footer>Introduction to Multimedia Communications · Topic #3 Learning Hub（骨架版本）</footer>
+  <footer>Introduction to Multimedia Communications · Topic #3 Learning Hub</footer>
 </body>
 </html>

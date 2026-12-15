@@ -1,0 +1,211 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Section 3 | Geometric Image Transformations | Learning Hub</title>
+  <link rel="stylesheet" href="../style.css">
+</head>
+<body>
+  <header>
+    <p>INTRODUCTION TO MULTIMEDIA COMMUNICATIONS · TOPIC #3</p>
+    <h1>Section 3 | Geometric Image Transformations</h1>
+      <nav aria-label="Primary navigation">
+        <a href="index.html">Home</a>
+        <a href="section-1.html">Section 1</a>
+        <a href="section-2.html">Section 2</a>
+        <a href="section-3.html">Section 3</a>
+        <a href="section-4.html">Section 4</a>
+        <a href="section-5.html">Section 5</a>
+        <a href="section-6.html">Section 6</a>
+        <a href="resources.html">Resources</a>
+        <a href="contributions.html">Contributions</a>
+        <a class="lang-switch" href="../section-3.html" lang="zh-Hant">繁體中文</a>
+      </nav>
+  </header>
+  <main>
+    <section>
+      <h2>Section Topic &amp; Author</h2>
+      <p><strong>Section:</strong> Section 3 — Geometric Image Transformations | <strong>Author:</strong> 陳柏勳 | <strong>Student ID:</strong> 1140448</p>
+      <p class="tag"><strong>Coverage:</strong> Translation, rotation, scaling, affine and perspective transforms; coordinate mapping and resampling.</p>
+
+      <h2>Core Concepts</h2>
+      <h3>1. Homogeneous Coordinates &amp; Transformation Hierarchy</h3>
+      <p>Using 3×3 homogeneous coordinate matrices unifies spatial rearrangements into matrix multiplication, forming a nested hierarchy ordered by Degrees of Freedom (DoF). Higher DoF corrects stronger perspective distortion while preserving fewer geometric invariants:</p>
+      <ul>
+        <li><strong>Translation:</strong> 2 DoF; shifts all pixels by a constant offset while preserving lengths, angles, and parallelism.</li>
+        <li><strong>Rotation:</strong> 1 DoF for pure rotation (3 DoF when combined with translation as a rigid/Euclidean transform); rotates around a center while preserving Euclidean distances, angles, and areas.</li>
+        <li><strong>Scaling:</strong> 1–2 DoF (4 DoF when combined with rotation and translation as a similarity transform); uniform scaling preserves shape and angles, while non-uniform scaling preserves only parallelism.</li>
+        <li><strong>Affine Transformation:</strong> 6 DoF combining translation, rotation, scaling, and shear; solved from 3 non-collinear point pairs, preserving straight-line collinearity and parallelism.</li>
+        <li><strong>Perspective / Homography:</strong> 8 DoF defined by a general 3×3 matrix followed by homogeneous division; solved from at least 4 non-collinear point pairs, preserving collinearity only—parallel lines converge toward vanishing points.</li>
+      </ul>
+
+      <h3>2. Forward Mapping vs. Inverse Mapping</h3>
+      <ul>
+        <li><strong>Forward Mapping:</strong> Pushes each source pixel to its destination coordinate, leaving unassigned black holes whenever scaling or rotation spreads pixels apart.</li>
+        <li><strong>Inverse (Backward) Mapping:</strong> Practical systems iterate over every integer pixel in the output canvas and apply the inverse transform to look up the source coordinate, guaranteeing hole-free output.</li>
+      </ul>
+
+      <h3>3. Resampling &amp; Memory Access Implications</h3>
+      <ul>
+        <li><strong>Interpolation Coupling:</strong> Inverse-mapped source coordinates typically fall on non-integer positions, requiring interpolation kernels to estimate pixel intensity.</li>
+        <li><strong>Hardware Cache &amp; GPU Acceleration:</strong> Perspective warping breaks row-major sequential memory traversal with irregular cross-row jumps and per-pixel division, so real-time pipelines offload warping to GPU texture units equipped with 2D spatial caches.</li>
+      </ul>
+
+      <h2>Reference Diagrams &amp; Student-Created Mind Map</h2>
+      <figure>
+        <img src="https://docs.opencv.org/4.13.0/affine.jpg" alt="OpenCV affine transformation example using 3 point pairs preserving parallel lines" style="max-width: 560px;">
+        <figcaption>
+          <strong>Figure 1 (Affine Transformation — 3-Point Correspondence &amp; Parallelism):</strong> Solves a 2×3 affine matrix from 3 control points and applies <code>cv.warpAffine()</code>, demonstrating that shearing and tilting preserve originally parallel lines.<br>
+          <strong>Full Title:</strong> <em>Geometric Transformations of Images — Affine Transformation Example</em> (<code>affine.jpg</code>) | <strong>Author / Organization:</strong> OpenCV Team | <strong>Type:</strong> Official Open-Source Library Documentation &amp; Tutorial | <strong>Year:</strong> Ongoing (OpenCV 4.13.0) | <strong>URL:</strong> <a href="https://docs.opencv.org/4.13.0/da/d6e/tutorial_py_geometric_transformations.html" target="_blank" rel="noopener noreferrer">https://docs.opencv.org/4.13.0/da/d6e/tutorial_py_geometric_transformations.html</a> (see Further Reading <a href="#ref-3">[3]</a>)
+        </figcaption>
+      </figure>
+
+      <figure>
+        <img src="https://docs.opencv.org/4.13.0/perspective.jpg" alt="OpenCV perspective transformation rectifying a tilted Sudoku page using 4 corner points" style="max-width: 560px;">
+        <figcaption>
+          <strong>Figure 2 (Perspective Homography — 4-Point Document Rectification):</strong> Maps 4 non-collinear corners of a tilted Sudoku page via <code>cv.getPerspectiveTransform()</code> and <code>cv.warpPerspective()</code> into a flat front-facing square view.<br>
+          <strong>Full Title:</strong> <em>Geometric Transformations of Images — Perspective Transformation Example</em> (<code>perspective.jpg</code>) | <strong>Author / Organization:</strong> OpenCV Team | <strong>Type:</strong> Official Open-Source Library Documentation &amp; Tutorial | <strong>Year:</strong> Ongoing (OpenCV 4.13.0) | <strong>URL:</strong> <a href="https://docs.opencv.org/4.13.0/da/d6e/tutorial_py_geometric_transformations.html" target="_blank" rel="noopener noreferrer">https://docs.opencv.org/4.13.0/da/d6e/tutorial_py_geometric_transformations.html</a> (see Further Reading <a href="#ref-3">[3]</a>)
+        </figcaption>
+      </figure>
+
+      <figure>
+        <img src="https://scikit-image.org/docs/stable/_images/sphx_glr_plot_transform_types_004.png" alt="scikit-image projective transformation and inverse-mapping reconstruction comparison" style="max-width: 560px;">
+        <figcaption>
+          <strong>Figure 3 (Projective Homography &amp; Inverse-Mapping Reconstruction):</strong> Shows that <code>ProjectiveTransform</code> preserves straight lines without keeping parallelism, while <code>transform.warp(img, tform.inverse)</code> samples from the source image without output holes.<br>
+          <strong>Full Title:</strong> <em>Types of homographies — Projective Transformation (Homographies)</em> (<code>sphx_glr_plot_transform_types_004.png</code>) | <strong>Author / Organization:</strong> scikit-image Development Team | <strong>Type:</strong> Official Open-Source Library Visual Documentation | <strong>Year:</strong> Ongoing | <strong>URL:</strong> <a href="https://scikit-image.org/docs/stable/auto_examples/transform/plot_transform_types.html" target="_blank" rel="noopener noreferrer">https://scikit-image.org/docs/stable/auto_examples/transform/plot_transform_types.html</a> (see Further Reading <a href="#ref-4">[4]</a>)
+        </figcaption>
+      </figure>
+
+      <figure>
+        <img src="../images/section3markmap.png" alt="Student-created mind map: Geometric image transformations and coordinate mapping logic" style="width: 100%; height: auto;">
+        <figcaption>
+          <strong>Figure 4 (Student-Created Concept Mind Map — Geometric Transformations &amp; Mapping Logic):</strong> Summarizes the five spatial transformations, 3×3 homogeneous matrix hierarchy, DoF, point requirements, invariants, forward vs. inverse mapping, and links to Sections 2 and 6 (<a href="../images/section3markmap.png" target="_blank" rel="noopener noreferrer">View full-size image</a>).<br>
+          <strong>Author:</strong> 陳柏勳 (1140448) | <strong>Tool:</strong> Created with <a href="https://markmap.js.org/" target="_blank" rel="noopener noreferrer">Markmap (https://markmap.js.org/)</a> | <strong>Content References:</strong> Further Reading <a href="#ref-1">[1]</a>–<a href="#ref-5">[5]</a>
+        </figcaption>
+      </figure>
+
+      <h2>Structured Comparison Summary</h2>
+      <div style="overflow-x: auto;">
+        <table>
+          <tr>
+            <th>Comparison Dimension</th>
+            <th>Translation</th>
+            <th>Rotation</th>
+            <th>Scaling</th>
+            <th>Affine</th>
+            <th>Perspective / Homography</th>
+          </tr>
+          <tr>
+            <td><strong>Degrees of Freedom (DoF)</strong></td>
+            <td><strong>2</strong></td>
+            <td>Pure <strong>1</strong> (Rigid with translation: <strong>3</strong>)</td>
+            <td><strong>1–2</strong> (Similarity with rot./trans.: <strong>4</strong>)</td>
+            <td><strong>6</strong></td>
+            <td><strong>8</strong></td>
+          </tr>
+          <tr>
+            <td><strong>Matrix Form &amp; Min Points</strong></td>
+            <td>2×3 or 3×3 homogeneous; min <strong>1 point pair</strong></td>
+            <td>2×2 or 3×3 homogeneous; rigid min <strong>2 pairs</strong></td>
+            <td>2×2 diagonal or 3×3 homogeneous; similarity min <strong>2 pairs</strong></td>
+            <td>2×3 matrix (last row <code>0, 0, 1</code>); min <strong>3 non-collinear pairs</strong></td>
+            <td>General 3×3 homography + division; min <strong>4 non-collinear pairs</strong></td>
+          </tr>
+          <tr>
+            <td><strong>Geometric Invariants</strong></td>
+            <td>Preserves length, angle, area, orientation, parallelism, collinearity</td>
+            <td>Preserves Euclidean distance, angle, area, and parallelism</td>
+            <td>Uniform preserves angle/shape/parallelism; non-uniform preserves parallelism only</td>
+            <td>Preserves collinearity, <strong>parallelism</strong>, parallel length ratios, and area ratios</td>
+            <td>Preserves <strong>collinearity only</strong>; parallel edges converge to vanishing points</td>
+          </tr>
+          <tr>
+            <td><strong>Core Mechanism &amp; Applications</strong></td>
+            <td>Constant x/y shift; frame shift compensation and sensor alignment</td>
+            <td>Rotation around center; horizon leveling and rigid registration</td>
+            <td>Axis scaling with resampling; resolution/scale normalization</td>
+            <td>Combines shift, rotation, scale, shear; document deskewing and distant plane alignment</td>
+            <td>3D perspective projection via inverse mapping; document rectification, panoramas, planar AR</td>
+          </tr>
+          <tr>
+            <td><strong>Supporting Sources</strong></td>
+            <td><a href="#ref-3">[3]</a>, <a href="#ref-5">[5]</a></td>
+            <td><a href="#ref-3">[3]</a>, <a href="#ref-4">[4]</a>, <a href="#ref-5">[5]</a></td>
+            <td><a href="#ref-3">[3]</a>, <a href="#ref-4">[4]</a></td>
+            <td><a href="#ref-3">[3]</a>, <a href="#ref-4">[4]</a>, <a href="#ref-5">[5]</a></td>
+            <td><a href="#ref-1">[1]</a>, <a href="#ref-2">[2]</a>, <a href="#ref-3">[3]</a>, <a href="#ref-4">[4]</a>, <a href="#ref-5">[5]</a></td>
+          </tr>
+        </table>
+      </div>
+      <p>Table sources: <a href="#ref-1">[1]</a> Brown &amp; Lowe (2007), <a href="#ref-2">[2]</a> Liang et al. (2008), <a href="#ref-3">[3]</a> OpenCV 4.13.0 Geometric Transformations, <a href="#ref-4">[4]</a> scikit-image <em>Types of homographies</em>, <a href="#ref-5">[5]</a> STEAM OpenCV Warping Tutorial.</p>
+
+      <h2>Real-World Applications</h2>
+      <ol>
+        <li>
+          <strong>Case 1: Mobile Document Scanning &amp; Tilted Whiteboard Rectification</strong><br>
+          Flattens handheld, trapezoid-distorted photos of paper sheets into clean front-facing rectangles to boost Optical Character Recognition (OCR) accuracy.<br>
+          <strong>Sources &amp; Verified Claims:</strong> Per <a href="#ref-2">[2]</a> Liang et al., perspective and surface geometric distortion severely degrade OCR accuracy and require geometric rectification; per <a href="#ref-3">[3]</a> OpenCV and <a href="#ref-5">[5]</a> tutorials, four non-collinear corner points solve the 8-DoF 3×3 homography, and per <a href="#ref-4">[4]</a> scikit-image, inverse mapping with resampling ensures a hole-free rectified image.
+        </li>
+        <li>
+          <strong>Case 2: Smartphone Panorama Stitching &amp; Multi-View Registration</strong><br>
+          Projects and seamlessly blends overlapping photos captured while rotating a camera into a single wide-angle canvas.<br>
+          <strong>Sources &amp; Verified Claims:</strong> Per <a href="#ref-1">[1]</a> Brown &amp; Lowe's classic panorama stitching paper, adjacent views are aligned using 2D homographies estimated via invariant feature matching and RANSAC; per <a href="#ref-3">[3]</a> OpenCV and <a href="#ref-4">[4]</a> scikit-image, multi-sensor or medical registration similarly selects rigid, affine, or projective models according to scene deformation complexity.
+        </li>
+      </ol>
+    </section>
+
+    <section>
+      <h2>Further Reading: Five Annotated Resources</h2>
+      <p>Five verified external resources spanning landmark peer-reviewed papers, official open-source documentation, and visual tutorials (numbers 1–5 match in-text citations):</p>
+      <ol>
+        <li id="ref-1">
+          <strong><em>Automatic Panoramic Image Stitching using Invariant Features</em> (<em>International Journal of Computer Vision</em>, Vol. 74, No. 1, pp. 59–73)</strong><br>
+          <strong>Author / Organization:</strong> Matthew Brown &amp; David G. Lowe (Springer) | <strong>Type &amp; Year:</strong> Peer-Reviewed Scientific Journal Paper (Authoritative Primary Source), 2007 | <strong>DOI / URL:</strong> <a href="https://link.springer.com/article/10.1007/s11263-006-0002-3" target="_blank" rel="noopener noreferrer">Springer Article</a> | DOI <a href="https://doi.org/10.1007/s11263-006-0002-3" target="_blank" rel="noopener noreferrer">https://doi.org/10.1007/s11263-006-0002-3</a><br>
+          <strong>Concept Supported:</strong> Shows how invariant features and RANSAC estimate 2D homographies to align multiple overlapping photos onto one unified canvas (supports Perspective Table and Case 2).<br>
+          <strong>Why Open It:</strong> Reveals the landmark algorithm powering modern smartphone panorama mode and connects 3×3 projective matrices to real photography.
+        </li>
+        <li id="ref-2">
+          <strong><em>Geometric Rectification of Camera-Captured Document Images</em> (<em>IEEE TPAMI</em>, Vol. 30, No. 4, pp. 591–605)</strong><br>
+          <strong>Author / Organization:</strong> Jian Liang, Daniel DeMenthon &amp; David Doermann (IEEE) | <strong>Type &amp; Year:</strong> Peer-Reviewed Scientific Journal Paper (Authoritative Primary Source), 2008 | <strong>DOI / URL:</strong> <a href="https://ieeexplore.ieee.org/document/4359339" target="_blank" rel="noopener noreferrer">IEEE Xplore</a> | DOI <a href="https://doi.org/10.1109/TPAMI.2007.70724" target="_blank" rel="noopener noreferrer">https://doi.org/10.1109/TPAMI.2007.70724</a><br>
+          <strong>Concept Supported:</strong> Explains how geometric rectification removes perspective skew and page curvature from handheld photos to improve readability and OCR (supports Case 1).<br>
+          <strong>Why Open It:</strong> Grounds mobile scanner apps in projective geometry modeling and real document-imaging constraints.
+        </li>
+        <li id="ref-3">
+          <strong><em>Geometric Transformations of Images</em> (<em>OpenCV-Python Tutorials</em>, OpenCV 4.13.0)</strong><br>
+          <strong>Author / Organization:</strong> OpenCV Team | <strong>Type &amp; Year:</strong> Official Open-Source Library Documentation &amp; Tutorial, Ongoing (OpenCV 4.13.0) | <strong>URL:</strong> <a href="https://docs.opencv.org/4.13.0/da/d6e/tutorial_py_geometric_transformations.html" target="_blank" rel="noopener noreferrer">https://docs.opencv.org/4.13.0/da/d6e/tutorial_py_geometric_transformations.html</a><br>
+          <strong>Concept Supported:</strong> Provides matrix constructions and APIs for scaling (<code>cv.resize</code>), rotation (<code>cv.getRotationMatrix2D</code>), 3-point affine (<code>cv.warpAffine</code>), and 4-point perspective (<code>cv.warpPerspective</code>) (source for Figures 1–2).<br>
+          <strong>Why Open It:</strong> Connects math directly to concise runnable code, clarifying why affine needs 3 point pairs while perspective requires 4.
+        </li>
+        <li id="ref-4">
+          <strong><em>Types of homographies</em> (<em>scikit-image Official Documentation &amp; Gallery</em>)</strong><br>
+          <strong>Author / Organization:</strong> scikit-image Development Team | <strong>Type &amp; Year:</strong> Official Open-Source Visual Documentation, Ongoing | <strong>URL:</strong> <a href="https://scikit-image.org/docs/stable/auto_examples/transform/plot_transform_types.html" target="_blank" rel="noopener noreferrer">https://scikit-image.org/docs/stable/auto_examples/transform/plot_transform_types.html</a><br>
+          <strong>Concept Supported:</strong> Visually contrasts Euclidean, Similarity, Affine, and Projective invariants and explains why <code>skimage.transform.warp(img, tform.inverse)</code> relies on inverse mapping (source for Figure 3).<br>
+          <strong>Why Open It:</strong> Side-by-side visual comparisons make the transform hierarchy and inverse-mapping necessity effortless to grasp.
+        </li>
+        <li id="ref-5">
+          <strong><em>OpenCV Tutorial: Geometric Image Warping (Affine &amp; Perspective)</em> (Traditional Chinese)</strong><br>
+          <strong>Author / Organization:</strong> STEAM Education Learning Network (OXXO.STUDIO) | <strong>Type &amp; Year:</strong> Visual Programming Tutorial, Ongoing | <strong>URL:</strong> <a href="https://steam.oxxostudio.tw/category/python/ai/opencv-warp-affine.html" target="_blank" rel="noopener noreferrer">https://steam.oxxostudio.tw/category/python/ai/opencv-warp-affine.html</a><br>
+          <strong>Concept Supported:</strong> Demonstrates <code>cv2.warpAffine()</code> and <code>cv2.warpPerspective()</code> with annotated real photos (supports Core Concepts, Table, and Case 1).<br>
+          <strong>Why Open It:</strong> Clear step-by-step visual guide linking theoretical matrices to practical document straightening.
+        </li>
+      </ol>
+    </section>
+
+    <section>
+      <h2>Connections to Other Sections</h2>
+      <ul>
+        <li><a href="section-2.html">Section 2 | Image Resizing and Interpolation</a>: Source coordinates produced by inverse mapping typically fall on non-integer positions and rely on Section 2's interpolation kernels to estimate pixel colors.</li>
+        <li><a href="section-6.html">Section 6 | Efficient Multimedia Processing</a>: Perspective warping breaks contiguous row-major memory access and introduces per-pixel division, motivating the GPU texture caches and acceleration strategies explored in Section 6.</li>
+      </ul>
+
+      <h2>Learning Reflection</h2>
+      <p>When photographing classroom whiteboards or handouts at an angle, pages always turn into narrow-top trapezoids. I used to assume pushing every source pixel forward or applying simple skew correction could flatten them, but testing showed forward mapping leaves black holes while affine transforms keep parallel lines permanently parallel and cannot restore a rectangle. Moreover, inverse-mapped coordinates carry fractional parts requiring Section 2's interpolation, and irregular memory reads impact Section 6's efficiency. Consulting OpenCV (<a href="#ref-3">[3]</a>) and scikit-image (<a href="#ref-4">[4]</a>) confirmed that hole-free flattening requires inverse mapping combined with a four-point perspective homography.</p>
+
+      <h2>AI and Source Use</h2>
+      <p>Generative AI was used to assist with literature lookup, English translation, and copyediting.</p>
+    </section>
+  </main>
+  <footer>Introduction to Multimedia Communications · Topic #3 Learning Hub</footer>
+</body>
+</html>

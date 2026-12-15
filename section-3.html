@@ -20,6 +20,7 @@
         <a href="section-6.html">第 6 章</a>
         <a href="resources.html">資源庫</a>
         <a href="contributions.html">分工紀錄</a>
+        <a class="lang-switch" href="en/section-3.html" lang="en">English</a>
       </nav>
   </header>
   <main>
@@ -78,9 +79,9 @@
       </figure>
 
       <figure>
-        <img src="images/geometric_transforms_mindmap(3).png" alt="自製心智圖：幾何影像轉換與映射邏輯（空間幾何變換階層與正／反向座標映射）" style="width: 100%; height: auto;">
+        <img src="images/section3markmap.png" alt="自製心智圖：幾何影像轉換與映射邏輯（空間幾何變換階層與正／反向座標映射）" style="width: 100%; height: auto;">
         <figcaption>
-          <strong>圖 4（自製概念心智圖 — 幾何影像轉換與映射邏輯）：</strong>統整五大空間幾何變換的 3×3 齊次矩陣階層、自由度、最少對應點與保留不變量，並對照前向映射與反向映射機制及與第 2 章（內插重取樣）、第 6 章（繪圖處理器紋理單元加速）的技術串聯（<a href="images/geometric_transforms_mindmap(3).png" target="_blank" rel="noopener noreferrer">點此檢視原尺寸大圖</a>）。<br>
+          <strong>圖 4（自製概念心智圖 — 幾何影像轉換與映射邏輯）：</strong>統整五大空間幾何變換的 3×3 齊次矩陣階層、自由度、最少對應點與保留不變量，並對照前向映射與反向映射機制及與第 2 章（內插重取樣）、第 6 章（繪圖處理器紋理單元加速）的技術串聯（<a href="images/section3markmap.png" target="_blank" rel="noopener noreferrer">點此檢視原尺寸大圖</a>）。<br>
           <strong>作者：</strong>陳柏勳（1140448）｜<strong>繪製工具：</strong>使用 <a href="https://markmap.js.org/" target="_blank" rel="noopener noreferrer">Markmap（https://markmap.js.org/）</a> 自行繪製｜<strong>內容參考來源：</strong>延伸閱讀 <a href="#ref-1">[1]</a>–<a href="#ref-5">[5]</a>
         </figcaption>
       </figure>
@@ -157,7 +158,7 @@
 
     <section>
       <h2>延伸閱讀：五項附註資源</h2>
-      <p>以下完整標註本頁所有已查證引用之權威學術論文、官方開源函式庫文件與繁體中文圖文實作教學，編號 1–5 與內文引用標記一致（核對紀錄見 <code>section3/working/01_resources_and_verification.md</code>）：</p>
+      <p>以下完整標註本頁所有已查證引用之權威學術論文、官方開源函式庫文件與繁體中文圖文實作教學，編號 1–5 與內文引用標記一致：</p>
       <ol>
         <li id="ref-1">
           <strong><em>Automatic Panoramic Image Stitching using Invariant Features</em>（<em>International Journal of Computer Vision</em>, Vol. 74, No. 1, pp. 59–73）</strong><br>
@@ -200,12 +201,12 @@
       </ul>
 
       <h2>學習反思</h2>
-      <p>以前總以為把糊掉的截圖放大就能變清楚，實際做完才發現內插只是靠周圍格子猜顏色，根本沒辦法無中生有。硬調銳利反而會在文字邊緣擠出假光暈，參考範圍變大也會拖慢第 6 章談的運算速度；平常縮圖拍條紋衣服會出現波浪紋，則是沒先配合第 1 章的取樣觀念做過濾。翻過 Pillow 跟 ImageMagick 資料後，我確認 Lanczos 最清楚卻最慢，縮圖用區域平均才不會起波紋</p>
+      <p>平常用手機斜拍課堂白板或講義時，畫面總會變成上窄下寬的梯形。以前我以為只要把每個像素往前推到新位置，或是用簡單的傾斜校正就能拉平，動手測試才發現往前推會留下一堆黑洞，而仿射變換會讓平行線永遠保持平行，根本拉不回長方形。而且反推回去的座標常帶有小數點，得靠第 2 章的內插補色，跳著讀取記憶體也會影響第 6 章的處理效率。查過 OpenCV 跟 scikit-image 教學後，我確定要用反向映射防破洞，並靠四點透視才能把斜拍講義攤平。</p>
 
       <h2>AI and Source Use</h2>
       <p>使用 AI 輔助查詢資料、翻譯英文、修正文案。</p>
     </section>
   </main>
-  <footer>Introduction to Multimedia Communications · Topic #3 Learning Hub（骨架版本）</footer>
+  <footer>Introduction to Multimedia Communications · Topic #3 Learning Hub</footer>
 </body>
 </html>

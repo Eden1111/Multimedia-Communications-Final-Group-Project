@@ -23,18 +23,19 @@ Home / 首頁 (index.html)
 ```text
 .
 ├── index.html              # 首頁（GitHub Pages 入口頁）
-├── section-1.html          # 第 1 章：Digital Multimedia Representation（骨架）
-├── section-2.html          # 第 2 章：Image Resizing and Interpolation（骨架）
-├── section-3.html          # 第 3 章：Geometric Image Transformations（骨架）
-├── section-4.html          # 第 4 章：Frequency-Domain Transformations（骨架）
-├── section-5.html          # 第 5 章：Color-Space Transformations（骨架）
-├── section-6.html          # 第 6 章：Efficient Multimedia Processing（骨架）
-├── resources.html          # 小組資源庫（骨架）
-├── contributions.html      # 小組分工與貢獻紀錄（骨架）
+├── section-1.html          # 第 1 章：Digital Multimedia Representation
+├── section-2.html          # 第 2 章：Image Resizing and Interpolation
+├── section-3.html          # 第 3 章：Geometric Image Transformations
+├── section-4.html          # 第 4 章：Frequency-Domain Transformations
+├── section-5.html          # 第 5 章：Color-Space Transformations
+├── section-6.html          # 第 6 章：Efficient Multimedia Processing
+├── resources.html          # 小組資源庫
+├── contributions.html      # 小組分工與貢獻紀錄
 ├── style.css               # 全站共用樣式表
 ├── .nojekyll               # 停用 Jekyll 處理以確保靜態檔原樣發布
-├── images/                 # 六章原創技術概念圖（.svg 與 .png）
-└── section1/ ... section6/ # 各章協作工作區（working/ 草稿與查核紀錄、diagrams/ 繪圖腳本）
+├── en/                     # 英文版全站（index.html、section-1～6.html、resources.html、contributions.html，與繁中版一鍵互切）
+├── images/                 # 各章 Markmap 心智圖（section1–6markmap）與附圖
+└── section4/               # 第 4 章原始初稿（DFT_DCT_DWT初稿.docx）與工作紀錄
 ```
 
 ## 使用 GitHub Pages 發布｜Publish with GitHub Pages

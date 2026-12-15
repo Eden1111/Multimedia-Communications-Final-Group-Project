@@ -20,6 +20,7 @@
         <a href="section-6.html">第 6 章</a>
         <a href="resources.html">資源庫</a>
         <a href="contributions.html">分工紀錄</a>
+        <a class="lang-switch" href="en/section-4.html" lang="en">English</a>
       </nav>
   </header>
   <main>
@@ -68,9 +69,9 @@
       </figure>
 
       <figure>
-        <img src="images/frequency_transforms_mindmap.jpg" alt="自製心智圖：訊號與影像頻率轉換比較（DFT/FFT、DCT、DWT）">
+        <img src="images/section4markmap.png" alt="自製心智圖：訊號與影像頻率轉換比較（DFT/FFT、DCT、DWT）" style="width: 100%; height: auto;">
         <figcaption>
-          <strong>圖 4（自製概念心智圖 — 訊號與影像頻率轉換比較）：</strong>統整 DFT／FFT、DCT 與 DWT 的核心原理、數值特性、時間／空間定位能力、時間複雜度、限制與實際應用場景。<br>
+          <strong>圖 4（自製概念心智圖 — 訊號與影像頻率轉換比較）：</strong>統整 DFT／FFT、DCT 與 DWT 的核心原理、數值特性、時間／空間定位能力、時間複雜度、限制與實際應用場景（<a href="images/section4markmap.png" target="_blank" rel="noopener noreferrer">點此檢視原尺寸大圖</a>）。<br>
           <strong>作者：</strong>莊弘詣（1140424）｜<strong>繪製工具：</strong>使用 <a href="https://markmap.js.org/" target="_blank" rel="noopener noreferrer">Markmap（https://markmap.js.org/）</a> 自行繪製｜<strong>內容參考來源：</strong>延伸閱讀 <a href="#ref-1">[1]</a>–<a href="#ref-6">[6]</a>
         </figcaption>
       </figure>
@@ -189,7 +190,7 @@
     <section>
       <h2>與其他章節的關係</h2>
       <ul>
-        <li><a href="section-1.html">section1｜Digital Multimedia Representation（數位多媒體表示）</a>：頻域轉換處理的輸入資料，是經過section取樣與量化後的離散訊號；取樣率決定離散頻譜的最高頻率上限，若取樣不足產生混疊，則無法還原原始高頻資訊。</li>
+        <li><a href="section-1.html">section1｜Digital Multimedia Representation（數位多媒體表示）</a>：頻域轉換處理的輸入資料，是經過 section 1 取樣與量化後的離散訊號；取樣率決定離散頻譜的最高頻率上限，若取樣不足產生混疊，則無法還原原始高頻資訊。</li>
         <li><a href="section-6.html">section6｜Efficient Multimedia Processing（高效率多媒體處理）</a>：實際上 <em>O</em>(<em>N</em><sup>2</sup>) 的DFT無法暴力運算，因此需要演算法與實作優化——例如改用 <em>O</em>(<em>N</em> log <em>N</em>) 的 FFT、將影像邊長補零至 2、3、5 的倍數（<a href="#ref-3">[3]</a>）、以 8×8 小區塊做實數 DCT（<a href="#ref-1">[1]</a>），或透過多層濾波器組達成 <em>O</em>(<em>N</em>) 的快速 DWT（<a href="#ref-6">[6]</a>），詳細的運算複雜度與效能取捨在第 6 章進一步延伸。</li>
       </ul>
 
@@ -221,6 +222,6 @@
       </details>
     </section>
   </main>
-  <footer>Introduction to Multimedia Communications · Topic #3 Learning Hub（骨架版本）</footer>
+  <footer>Introduction to Multimedia Communications · Topic #3 Learning Hub</footer>
 </body>
 </html>

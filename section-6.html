@@ -20,76 +20,198 @@
         <a href="section-6.html">第 6 章</a>
         <a href="resources.html">資源庫</a>
         <a href="contributions.html">分工紀錄</a>
+        <a class="lang-switch" href="en/section-6.html" lang="en">English</a>
       </nav>
   </header>
   <main>
-    <section class="notice">
-      <strong>骨架提示：</strong>本頁已套用課程範本架構並嵌入本章原創概念圖。詳細中文初稿與已查證參考來源請見 <code>section6/working/02_draft_zh.md</code> 與 <code>section6/working/01_resources_and_verification.md</code>，定稿時請以正式內容取代以下「待填」提示並刪除此區塊。
-    </section>
 
     <section>
       <h2>章節主題與負責人</h2>
-      <p><strong>章節名稱：</strong>Section 6 — Efficient Multimedia Processing（高效率多媒體處理）｜<strong>姓名：</strong>待填｜<strong>學號：</strong>待填</p>
+      <p><strong>章節名稱：</strong>Section 6 — Efficient Multimedia Processing（高效率多媒體處理）｜<strong>姓名：</strong>陳均睿｜<strong>學號：</strong>1113712</p>
       <p class="tag"><strong>涵蓋範圍：</strong>Algorithm choice, resolution, memory access, CPU/GPU and end-to-end processing pipelines.</p>
 
       <h2>核心概念</h2>
-      <p>待填：用自己的話說明本章核心技術原理、關鍵概念與適用情境（詳見 <code>section6/working/02_draft_zh.md</code>）。</p>
+      <h3>空間／時間域與端到端處理的效能瓶頸</h3>
+      <p>在多媒體通訊與處理系統中，影像像素與音訊樣本隨解析度與幀率升高而呈倍數成長。即使單一轉換或濾波在數學上可行，若演算法複雜度過高、記憶體存取不連續，或未能善用處理器的平行架構，仍會導致畫面掉幀、互動延遲升高與裝置發熱耗電。因此，高效能多媒體處理的核心在於在「計算複雜度」、「記憶體頻寬與延遲」以及「畫質／即時性」之間做出最佳工程取捨。</p>
 
-      <h2>自製概念圖</h2>
+      <h3>1. 演算法選擇與計算簡化</h3>
+      <p>在動用更高階硬體之前，透過演算法設計減少總運算量往往是最直接的優化手段：</p>
+      <ul>
+        <li><strong>可分離運算（Separable Filters）：</strong>許多二維濾波核（如高斯模糊或部分方向濾波）可拆解為水平與垂直兩次一維卷積，將每像素乘加次數從 <em>O</em>(<em>K</em><sup>2</sup>) 降至 <em>O</em>(2<em>K</em>)（<em>K</em> 為濾波核尺寸），大幅減少算術運算負擔。</li>
+        <li><strong>快速轉換與子頻帶分析：</strong>承接第 4 章的頻域轉換，將 <em>O</em>(<em>N</em><sup>2</sup>) 的暴力計算改為 <em>O</em>(<em>N</em> log <em>N</em>) 的快速演算法（如 FFT／Fast DCT）或 <em>O</em>(<em>N</em>) 級別的多層濾波器組拆解；或先在低解析度與特定子頻帶進行分析篩選，避免對整張高解析度畫面做冗餘計算。</li>
+        <li><strong>查表法（LUT）與定點數運算：</strong>在即時像素轉換或嵌入式裝置中，預先計算好輸入與輸出的對應數值並存入查表（Look-Up Table），或以整數／定點數運算取代耗時的浮點數與重複數學函數，可在維持可接受精度的前提下大幅提升吞吐量。</li>
+      </ul>
+
+      <h3>2. 記憶體存取與快取友善設計</h3>
+      <p>現代處理器常受限於「記憶體牆（Memory Wall）」——從主記憶體（RAM）讀取資料的時間，往往遠大於執行一次算術運算的時間：</p>
+      <ul>
+        <li><strong>空間局部性（Spatial Locality）與循序掃描：</strong>影像資料在記憶體中通常以列為主（Row-Major）連續存放。循序走訪相鄰像素能讓 CPU 快取線（Cache Line）一次載入多筆有效資料，顯著提高快取命中率（Cache Hit），避免跨步跳躍造成的快取未命中（Cache Miss）。</li>
+        <li><strong>分塊處理（Tiling / Blocking）：</strong>在進行大尺寸影像濾波或幾何變形（第 3 章）時，將整張畫面切分為可容納於 L1/L2 快取的小區塊逐塊處理，避免資料在快取與主記憶體之間反覆淘汰與重載。</li>
+        <li><strong>減少冗餘資料拷貝：</strong>透過緩衝區重用、原地更新（In-Place）或串流複製（Stream Copy），減少管線各階段之間重複的記憶體配置與資料搬移開銷。</li>
+      </ul>
+
+      <h3>3. CPU 平行化、GPU 加速與端到端管線</h3>
+      <p>多媒體資料具備高度的資料平行性與連續串流特性：</p>
+      <ul>
+        <li><strong>指令級管線與 SIMD 向量化：</strong>現代處理器內部將指令拆分為多階段流水線（Pipelining）重疊執行，並透過 SIMD（單指令多資料，如 x86 AVX2、ARM NEON）在單一指令週期內同時對一整排像素或音訊樣本執行相同運算。</li>
+        <li><strong>多執行緒與 GPU 異質加速：</strong>CPU 多執行緒（Multi-threading）適合將畫面分區並行並處理複雜分支邏輯；GPU 則擁有大量平行運算核心，特別適合像素級濾波、縮放內插（第 2 章）與色彩空間轉換（第 5 章），但需權衡 CPU 與 GPU 之間的資料傳輸成本。</li>
+        <li><strong>端到端管線（End-to-End Pipeline）：</strong>將擷取、解複用（Demuxing）、解碼、濾波轉換、編碼與輸出串接為流水線，讓不同階段在不同資料幀上重疊推進，兼顧高吞吐量與低延遲。</li>
+      </ul>
+
+      <h2>參考概念圖與自製心智圖</h2>
       <figure>
-        <img src="images/end_to_end_multimedia_pipeline.svg" alt="End-to-End Efficient Multimedia Processing Pipeline Diagram">
-        <figcaption>原創概念圖：端到端多媒體處理管線、CPU/GPU 零拷貝傳輸與記憶體頻寬瓶頸對照（繪圖腳本見 section6/diagrams/generate_diagram.py）。（備用點陣圖：<a href="images/end_to_end_multimedia_pipeline.png">end_to_end_multimedia_pipeline.png</a>）</figcaption>
+        <img src="https://upload.wikimedia.org/wikipedia/commons/e/e3/Computer_Memory_Hierarchy.svg" alt="電腦記憶體階層與快取存取速度差異圖（暫存器、L1/L2 快取、主記憶體 RAM 與外部儲存）" style="max-width: 560px;">
+        <figcaption>
+          <strong>圖 1（記憶體階層與快取存取速度差異）：</strong>呈現從 CPU 暫存器、各級快取（Cache）到主記憶體（RAM）與外部儲存裝置的容量及存取延遲階層，直觀說明為何多媒體處理必須善用空間局部性以減少主記憶體搬移。<br>
+          <strong>完整標題：</strong><em>Computer Memory Hierarchy</em>（<code>Computer_Memory_Hierarchy.svg</code>）｜<strong>作者／組織：</strong>User:Danlash（原始版本）；Akvitberg（SVG 向量修訂版，Wikimedia Commons）｜<strong>類型：</strong>Open Educational Vector Diagram（Public Domain 公共領域開放授權向量圖表）｜<strong>年份：</strong>2009｜<strong>網址：</strong><a href="https://commons.wikimedia.org/wiki/File:Computer_Memory_Hierarchy.svg" target="_blank" rel="noopener noreferrer">https://commons.wikimedia.org/wiki/File:Computer_Memory_Hierarchy.svg</a>（詳見延伸閱讀 <a href="#ref-5">[5]</a>）
+        </figcaption>
+      </figure>
+
+      <figure>
+        <img src="https://upload.wikimedia.org/wikipedia/commons/1/15/GS464E-Pipeline-of-instruction-fetch-unit.png" alt="GS464E 處理器指令擷取單元多級管線拆解架構圖" style="max-width: 680px;">
+        <figcaption>
+          <strong>圖 2（處理器指令擷取管線階段拆解）：</strong>展示指令擷取單元（Instruction Fetch Unit）如何將取指、位址計算與分支預測拆分為多級流水線（Pipeline）重疊執行，藉此提高處理器吞吐量。<br>
+          <strong>完整標題：</strong><em>GS464E Pipeline of Instruction Fetch Unit</em>（<code>GS464E-Pipeline-of-instruction-fetch-unit.png</code>）｜<strong>作者／組織：</strong>Windows1089（Wikimedia Commons）｜<strong>類型：</strong>Open Educational Architecture Diagram（CC BY-SA 4.0 / GFDL 開放授權架構圖表）｜<strong>年份：</strong>2020｜<strong>網址：</strong><a href="https://commons.wikimedia.org/wiki/File:GS464E-Pipeline-of-instruction-fetch-unit.png" target="_blank" rel="noopener noreferrer">https://commons.wikimedia.org/wiki/File:GS464E-Pipeline-of-instruction-fetch-unit.png</a>（詳見延伸閱讀 <a href="#ref-6">[6]</a>）
+        </figcaption>
+      </figure>
+
+      <figure>
+        <img src="https://upload.wikimedia.org/wikipedia/commons/1/10/Flynn_1972_SIMD_Pipelined_Processor.png" alt="Flynn 分類法之 SIMD 管線處理器架構圖" style="max-width: 640px;">
+        <figcaption>
+          <strong>圖 3（Flynn 分類法之 SIMD 管線處理器架構）：</strong>呈現單一指令串流（Single Instruction Stream）搭配管線化處理單元同時對多筆資料串流（Multiple Data Streams）運算的經典架構，解釋多媒體像素批次加速的硬體基礎。<br>
+          <strong>完整標題：</strong><em>Flynn 1972 SIMD Pipelined Processor</em>（<code>Flynn_1972_SIMD_Pipelined_Processor.png</code>）｜<strong>作者／組織：</strong>Jlochoap（Wikimedia Commons）｜<strong>類型：</strong>Open Educational Architecture Diagram（CC0 1.0 Public Domain 開放授權架構圖表）｜<strong>年份：</strong>2026｜<strong>網址：</strong><a href="https://commons.wikimedia.org/wiki/File:Flynn_1972_SIMD_Pipelined_Processor.png" target="_blank" rel="noopener noreferrer">https://commons.wikimedia.org/wiki/File:Flynn_1972_SIMD_Pipelined_Processor.png</a>（詳見延伸閱讀 <a href="#ref-7">[7]</a>）
+        </figcaption>
+      </figure>
+
+      <figure>
+        <img src="images/section6markmap.png" alt="自製心智圖：第 6 章 高效率多媒體處理（演算法簡化、記憶體存取、CPU/GPU 平行與工程權衡）" style="width: 100%; height: auto;">
+        <figcaption>
+          <strong>圖 4（自製概念心智圖 — 高效率多媒體處理總覽）：</strong>統整演算法選擇與計算簡化、記憶體存取與快取友善設計、CPU／GPU 平行架構與端到端管線，以及三大工程實務權衡（<a href="images/section6markmap.png" target="_blank" rel="noopener noreferrer">點此檢視原尺寸大圖</a>）。<br>
+          <strong>作者：</strong>陳均睿（1113712）｜<strong>繪製工具：</strong>使用 <a href="https://markmap.js.org/" target="_blank" rel="noopener noreferrer">Markmap（https://markmap.js.org/）</a> 自行繪製｜<strong>內容參考來源：</strong>延伸閱讀 <a href="#ref-1">[1]</a>–<a href="#ref-7">[7]</a>
+        </figcaption>
       </figure>
 
       <h2>比較或結構化摘要</h2>
       <table>
         <tr>
           <th>比較項目</th>
-          <th>方法 / 項目 A</th>
-          <th>方法 / 項目 B</th>
+          <th>演算法與計算簡化</th>
+          <th>記憶體存取與快取最佳化</th>
+          <th>CPU／GPU 平行與端到端管線</th>
         </tr>
         <tr>
-          <td>待填</td>
-          <td>待填</td>
-          <td>待填</td>
+          <td><strong>核心機制</strong></td>
+          <td>可分離濾波拆解、快速頻域轉換（FFT/DCT/DWT）、查表法（LUT）與定點數運算</td>
+          <td>列優先（Row-Major）循序掃描、分塊處理（Tiling）與緩衝區重用／串流複製</td>
+          <td>指令流水線、SIMD 向量化、CPU 多執行緒、GPU 大規模平行與多階段管線重疊</td>
+        </tr>
+        <tr>
+          <td><strong>主要效益</strong></td>
+          <td>從數學根源降低時間複雜度與乘加運算次數</td>
+          <td>提高快取命中率，緩解「記憶體牆」頻寬與延遲瓶頸</td>
+          <td>提升高解析度影像／視訊吞吐量（FPS）並縮短端到端處理時間</td>
+        </tr>
+        <tr>
+          <td><strong>潛在限制與風險</strong></td>
+          <td>需滿足演算法可拆解條件，定點數或查表可能伴隨精度與溢位取捨</td>
+          <td>邊界條件處理較繁瑣，分塊大小須配合快取容量調整</td>
+          <td>資料跨裝置（CPU↔GPU）傳輸開銷大，管線同步與除錯複雜度較高</td>
+        </tr>
+        <tr>
+          <td><strong>適用情境</strong></td>
+          <td>二維卷積濾波、頻域轉換、色彩轉換與低功耗裝置</td>
+          <td>大尺寸影像掃描、矩陣運算、高頻率像素讀寫</td>
+          <td>即時視訊串流、批次影像縮放濾波、高畫質影音轉檔管線</td>
+        </tr>
+        <tr>
+          <td><strong>佐證來源</strong></td>
+          <td><a href="#ref-1">[1]</a>、<a href="#ref-2">[2]</a>、<a href="#ref-4">[4]</a></td>
+          <td><a href="#ref-1">[1]</a>、<a href="#ref-3">[3]</a>、<a href="#ref-5">[5]</a></td>
+          <td><a href="#ref-2">[2]</a>、<a href="#ref-3">[3]</a>、<a href="#ref-4">[4]</a>、<a href="#ref-6">[6]</a>、<a href="#ref-7">[7]</a></td>
         </tr>
       </table>
-      <p>表格資料來源：待填。</p>
+      <p>表格資料來源：<a href="#ref-1">[1]</a> OpenCV 影像掃描與查表效能教學、<a href="#ref-2">[2]</a> OpenCV <code>parallel_for_</code> 多執行緒平行化教學、<a href="#ref-3">[3]</a> FFmpeg 官方串流與濾波管線文件、<a href="#ref-4">[4]</a> Imagination Technologies OpenCV Resize 效能最佳化實戰、<a href="#ref-5">[5]</a>–<a href="#ref-7">[7]</a> Wikimedia Commons 開放授權架構圖表。</p>
 
       <h2>實際應用</h2>
       <ol>
-        <li>案例一：待填；來源與支持的主張：待填。</li>
-        <li>案例二：待填；來源與支持的主張：待填。</li>
+        <li>
+          <strong>案例一：高解析度影像色彩調整與濾波中的查表法（LUT）與多執行緒加速</strong><br>
+          在即時影像前處理中，若對數百萬個像素逐一執行複雜的浮點數數學公式，容易造成 CPU 單核心滿載。實務上常先預計算 256 階查表（Look-Up Table），搭配連續記憶體指標走訪像素並透過多執行緒分割影像列並行計算，大幅縮短單幀處理時間。<br>
+          <strong>來源與支持的主張：</strong>依據 <a href="#ref-1">[1]</a> OpenCV 官方效能測量教學，使用指標循序掃描連續記憶體並搭配查表法（LUT）可顯著減少重複運算與記憶體跳躍；依據 <a href="#ref-2">[2]</a> OpenCV <code>parallel_for_</code> 教學，將像素彼此獨立的計算拆分為多執行緒任務，可有效發揮多核心 CPU 算力。
+        </li>
+        <li>
+          <strong>案例二：端到端影音串流轉檔與高解析度縮放的記憶體存取最佳化</strong><br>
+          在影音處理管線中，盲目對所有資料流重新解碼與編碼，或僅關注算術運算量而忽略記憶體讀寫模式，往往會使系統卡在 I/O 與記憶體頻寬瓶頸。實務設計會在不需改動畫面內容時直接沿用原始壓縮封包，並在需要像素運算時優先最佳化記憶體存取局部性。<br>
+          <strong>來源與支持的主張：</strong>依據 <a href="#ref-3">[3]</a> FFmpeg 官方文件，針對無需重濾波的音視訊軌採用串流複製（Stream Copy）可繞過解碼與重編碼階段，大幅降低延遲與資源消耗；依據 <a href="#ref-4">[4]</a> OpenCV Resize 最佳化實戰分析，高解析度重取樣的實際執行速度往往取決於記憶體存取模式是否友善，而非單純計算量大小。
+        </li>
       </ol>
     </section>
 
     <section>
-      <h2>延伸閱讀：至少五項附註資源</h2>
-      <p>每項須附完整標題、作者／組織、類型、年份（如有）、有效 DOI／網址、支持概念與閱讀理由。至少一項須為權威技術資料（候選與查核紀錄見 <code>section6/working/01_resources_and_verification.md</code>）。</p>
+      <h2>延伸閱讀：七項附註資源</h2>
+      <p>以下完整標註本頁所引用之七筆外部資源（含四筆官方文件與工程實戰案例 1–4，以及三筆開放授權電腦架構圖表來源 5–7），編號 1–7 與內文標記一致：</p>
       <ol>
-        <li>[R1] 待填：標題｜作者／組織｜類型與年份｜DOI／網址｜支持概念｜閱讀理由</li>
-        <li>[R2] 待填：標題｜作者／組織｜類型與年份｜DOI／網址｜支持概念｜閱讀理由</li>
-        <li>[R3] 待填：標題｜作者／組織｜類型與年份｜DOI／網址｜支持概念｜閱讀理由</li>
-        <li>[R4] 待填：標題｜作者／組織｜類型與年份｜DOI／網址｜支持概念｜閱讀理由</li>
-        <li>[R5] 待填：標題｜作者／組織｜類型與年份｜DOI／網址｜支持概念｜閱讀理由</li>
+        <li id="ref-1">
+          <strong><em>How to scan images, lookup tables and time measurement with OpenCV</em>（<em>OpenCV 4.13.0 Official Tutorials</em>）</strong><br>
+          <strong>作者／組織：</strong>OpenCV Team｜<strong>類型與年份：</strong>Official Open-Source Library Documentation &amp; Benchmark Tutorial（官方開源電腦視覺效能教學），Ongoing (OpenCV 4.13.0)｜<strong>網址：</strong><a href="https://docs.opencv.org/4.13.0/db/da5/tutorial_how_to_scan_images.html" target="_blank" rel="noopener noreferrer">https://docs.opencv.org/4.13.0/db/da5/tutorial_how_to_scan_images.html</a><br>
+          <strong>支持概念：</strong>說明 <code>cv::Mat</code> 在記憶體中的列優先連續排列方式、指標循序掃描與隨機存取的效能差異，以及使用 <code>cv::LUT()</code> 查表法加速像素色彩縮減的實測結果（支撐核心概念、比較表與案例一）。<br>
+          <strong>閱讀理由：</strong>透過實際耗時量測對比三種掃描寫法與查表法，讓讀者直觀感受「連續記憶體存取」與「預先查表」帶來的效能差距。
+        </li>
+        <li id="ref-2">
+          <strong><em>How to use the OpenCV <code>parallel_for_</code> to parallelize your code</em>（<em>OpenCV 4.13.0 Official Tutorials</em>）</strong><br>
+          <strong>作者／組織：</strong>OpenCV Team｜<strong>類型與年份：</strong>Official Open-Source Library Documentation &amp; Tutorial（官方開源多執行緒平行化教學），Ongoing (OpenCV 4.13.0)｜<strong>網址：</strong><a href="https://docs.opencv.org/4.13.0/dc/ddf/tutorial_how_to_use_OpenCV_parallel_for_new.html" target="_blank" rel="noopener noreferrer">https://docs.opencv.org/4.13.0/dc/ddf/tutorial_how_to_use_OpenCV_parallel_for_new.html</a><br>
+          <strong>支持概念：</strong>示範如何透過 <code>cv::parallel_for_</code> 搭配 Intel TBB、OpenMP 或 Pthreads 等多核心後端，將無相依性的像素卷積與濾波運算平行切分執行並避免競爭條件（支撐核心概念、比較表與案例一）。<br>
+          <strong>閱讀理由：</strong>以具體的二維卷積平行化範例呈現 CPU 多執行緒的實務寫法，說明哪些影像運算適合切分並行。
+        </li>
+        <li id="ref-3">
+          <strong><em>FFmpeg Documentation — Detailed description &amp; Stream copy</em></strong><br>
+          <strong>作者／組織：</strong>FFmpeg Developers｜<strong>類型與年份：</strong>Official Open-Source Multimedia Framework Documentation（開源影音管線官方技術規格文件），Ongoing｜<strong>網址：</strong><a href="https://ffmpeg.org/ffmpeg.html#Detailed-description" target="_blank" rel="noopener noreferrer">https://ffmpeg.org/ffmpeg.html#Detailed-description</a><br>
+          <strong>支持概念：</strong>解析端到端影音轉檔管線（Demuxing → Decoding → Filtering → Encoding → Muxing），以及 <code>-c copy</code> 串流複製如何直接跳過解碼與重編碼階段以消除冗餘運算與畫質代損（支撐核心概念、比較表與案例二）。<br>
+          <strong>閱讀理由：</strong>直接認識業界最主流影音工具的端到端管線設計，理解「不做不必要運算」在真實串流系統中的關鍵價值。
+        </li>
+        <li id="ref-4">
+          <strong><em>From Prototype to Performance: Optimizing OpenCV Resize on Volcanic GPUs</em></strong><br>
+          <strong>作者／組織：</strong>Mario Florea（Imagination Technologies Engineering Blog）｜<strong>類型與年份：</strong>Industry Engineering Case Study（產業 GPU 效能最佳化工程實戰文章），2026｜<strong>網址：</strong><a href="https://blog.imaginationtech.com/from-prototype-to-performance-optimizing-opencv-resize-on-volcanic-gpus" target="_blank" rel="noopener noreferrer">https://blog.imaginationtech.com/from-prototype-to-performance-optimizing-opencv-resize-on-volcanic-gpus</a><br>
+          <strong>支持概念：</strong>以 OpenCV 影像縮放核心遷移至行動端 GPU 為實例，剖析二維分塊（2D Tiling）、快取局部性、工作群組尺度調整與索引計算精簡如何決定實際吞吐量（支撐比較表、案例二與連向第 2 章）。<br>
+          <strong>閱讀理由：</strong>呈現真實硬體工程團隊如何逐層剖析效能瓶頸，驗證影像處理速度常受限於記憶體存取模式而非單純算術次數。
+        </li>
+        <li id="ref-5">
+          <strong><em>Computer Memory Hierarchy</em>（<code>Computer_Memory_Hierarchy.svg</code>）</strong><br>
+          <strong>作者／組織：</strong>User:Danlash（原始版本）；Akvitberg（SVG 向量修訂版，Wikimedia Commons）｜<strong>類型與年份：</strong>Open Educational Vector Diagram（公共領域開放授權向量圖表，Public Domain），2009｜<strong>網址：</strong><a href="https://commons.wikimedia.org/wiki/File:Computer_Memory_Hierarchy.svg" target="_blank" rel="noopener noreferrer">https://commons.wikimedia.org/wiki/File:Computer_Memory_Hierarchy.svg</a><br>
+          <strong>支持概念：</strong>呈現 CPU 暫存器、L1/L2 快取、主記憶體與外部儲存的容量與延遲金字塔，支撐「記憶體牆」與空間局部性設計概念（對應本頁圖 1 來源與比較表）。<br>
+          <strong>閱讀理由：</strong>一張圖即可對照各層記憶體的存取速度差距，快速理解為何分塊處理與循序掃描能顯著加速多媒體運算。
+        </li>
+        <li id="ref-6">
+          <strong><em>GS464E Pipeline of Instruction Fetch Unit</em>（<code>GS464E-Pipeline-of-instruction-fetch-unit.png</code>）</strong><br>
+          <strong>作者／組織：</strong>Windows1089（Wikimedia Commons）｜<strong>類型與年份：</strong>Open Educational Architecture Diagram（開放授權處理器架構圖表，CC BY-SA 4.0 / GFDL），2020｜<strong>網址：</strong><a href="https://commons.wikimedia.org/wiki/File:GS464E-Pipeline-of-instruction-fetch-unit.png" target="_blank" rel="noopener noreferrer">https://commons.wikimedia.org/wiki/File:GS464E-Pipeline-of-instruction-fetch-unit.png</a><br>
+          <strong>支持概念：</strong>展示處理器前端如何將指令擷取、位址計算與分支預測拆分為多級流水線重疊推進以提升吞吐量（對應本頁圖 2 來源與比較表）。<br>
+          <strong>閱讀理由：</strong>從真實處理器微架構圖看懂指令級管線如何縮短每個時脈週期的等待浪費。
+        </li>
+        <li id="ref-7">
+          <strong><em>Flynn 1972 SIMD Pipelined Processor</em>（<code>Flynn_1972_SIMD_Pipelined_Processor.png</code>）</strong><br>
+          <strong>作者／組織：</strong>Jlochoap（Wikimedia Commons）｜<strong>類型與年份：</strong>Open Educational Architecture Diagram（開放授權架構圖表，CC0 1.0 Public Domain），2026｜<strong>網址：</strong><a href="https://commons.wikimedia.org/wiki/File:Flynn_1972_SIMD_Pipelined_Processor.png" target="_blank" rel="noopener noreferrer">https://commons.wikimedia.org/wiki/File:Flynn_1972_SIMD_Pipelined_Processor.png</a><br>
+          <strong>支持概念：</strong>以 Flynn 分類法圖示單一指令串流同步驅動多筆資料串流運算之 SIMD 管線處理器結構（對應本頁圖 3 來源與比較表）。<br>
+          <strong>閱讀理由：</strong>清楚呈現 SIMD 與向量化加速的硬體原理，理解為何高度規則的多媒體像素陣列特別適合資料平行運算。
+        </li>
       </ol>
     </section>
 
     <section>
       <h2>與其他章節的關係</h2>
       <ul>
-        <li><a href="section-2.html">第 2 章｜Image Resizing and Interpolation（影像縮放與內插）</a>：待填：說明管線前段解析度縮放如何呈平方級降低後續像素運算量。</li>
-        <li><a href="section-3.html">第 3 章｜Geometric Image Transformations（幾何影像轉換）</a>：待填：說明幾何變形的記憶體存取局部性與快取最佳化。</li>
-        <li><a href="section-4.html">第 4 章｜Frequency-Domain Transformations（頻域轉換）</a>：待填：說明 FFT 等快速頻域演算法在即時處理中的效能關鍵。</li>
+        <li><a href="section-1.html">第 1 章｜Digital Multimedia Representation（數位多媒體表示）</a>：取樣率、空間解析度與位元深度決定了原始多媒體資料的體積與記憶體頻寬需求，是評估第 6 章系統吞吐量與記憶體壓力的起點。</li>
+        <li><a href="section-2.html">第 2 章｜Image Resizing and Interpolation（影像縮放與內插）</a>：重取樣濾波核從 1×1 擴大到 8×8 會讓每像素存取與乘加運算呈平方級成長，直接連動第 6 章討論的計算成本、記憶體存取與畫質速度取捨。</li>
+        <li><a href="section-3.html">第 3 章｜Geometric Image Transformations（幾何影像轉換）</a>：透視變形與反向映射會打破列優先的連續記憶體讀取順序，需要透過第 6 章討論的分塊處理（Tiling）與 GPU 紋理快取來緩解快取未命中瓶頸。</li>
+        <li><a href="section-4.html">第 4 章｜Frequency-Domain Transformations（頻域轉換）</a>：將 <em>O</em>(<em>N</em><sup>2</sup>) 的直接轉換最佳化為 <em>O</em>(<em>N</em> log <em>N</em>) 的 FFT／DCT 或 <em>O</em>(<em>N</em>) 的快速 DWT，體現了第 6 章「優先從演算法結構簡化計算量」的核心原則。</li>
       </ul>
 
       <h2>學習反思</h2>
-      <p>待填：約 100–150 字；包含主要心得、一項限制或常見誤解、以及一項已查證的主張及其來源。</p>
+      <p>以前寫程式處理圖片或影音時，總以為只要演算法公式對、畫面能順利跑出來就算完成，直到整理完第 6 章才發現，在面對高解析度與即時串流需求時，「算得出來」跟「算得夠快」中間還隔著好幾道工程關卡。特別是查了 OpenCV（<a href="#ref-1">[1]</a>、<a href="#ref-2">[2]</a>）掃描記憶體與快取階層（<a href="#ref-5">[5]</a>）的資料後才體會到，資料在記憶體裡有沒有連續排列、能不能善用 SIMD 與多執行緒分工，影響速度的程度甚至不輸演算法本身；再回頭對照第 2 章濾波核變大帶來的運算倍增，以及第 4 章用快速演算法降維的做法，才真正看懂整套多媒體處理管線是如何在畫質、速度與硬體資源之間取得平衡。</p>
 
       <h2>AI and Source Use</h2>
-      <p>待填：使用的 AI 工具與用途；若未使用也請註明，並說明如何查證資料。</p>
+      <p>使用 AI 輔助查詢資料、翻譯英文、修正文案。</p>
     </section>
   </main>
-  <footer>Introduction to Multimedia Communications · Topic #3 Learning Hub（骨架版本）</footer>
+  <footer>Introduction to Multimedia Communications · Topic #3 Learning Hub</footer>
 </body>
 </html>

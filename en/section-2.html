@@ -1,0 +1,205 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Section 2 | Image Resizing and Interpolation | Learning Hub</title>
+  <link rel="stylesheet" href="../style.css">
+</head>
+<body>
+  <header>
+    <p>INTRODUCTION TO MULTIMEDIA COMMUNICATIONS · TOPIC #3</p>
+    <h1>Section 2 | Image Resizing and Interpolation</h1>
+      <nav aria-label="Primary navigation">
+        <a href="index.html">Home</a>
+        <a href="section-1.html">Section 1</a>
+        <a href="section-2.html">Section 2</a>
+        <a href="section-3.html">Section 3</a>
+        <a href="section-4.html">Section 4</a>
+        <a href="section-5.html">Section 5</a>
+        <a href="section-6.html">Section 6</a>
+        <a href="resources.html">Resources</a>
+        <a href="contributions.html">Contributions</a>
+        <a class="lang-switch" href="../section-2.html" lang="zh-Hant">繁體中文</a>
+      </nav>
+  </header>
+  <main>
+    <section>
+      <h2>Section Topic &amp; Author</h2>
+      <p><strong>Section:</strong> Section 2 — Image Resizing and Interpolation | <strong>Author:</strong> 陳柏勳 | <strong>Student ID:</strong> 1140448</p>
+      <p class="tag"><strong>Coverage:</strong> Nearest neighbor, bilinear, bicubic, Lanczos; up/downsampling, aliasing and quality-speed trade-offs.</p>
+
+      <h2>Core Concepts</h2>
+      <h3>Discrete Pixel Grids &amp; the Nature of Resampling</h3>
+      <p>Digital images consist of discrete pixel grids. Changing spatial dimensions shifts the new grid coordinates away from original pixel centers, requiring interpolation or resampling filter kernels to estimate new intensity values from surrounding known pixels.</p>
+
+      <h3>Distinct Distortions in Upsampling vs. Downsampling</h3>
+      <ul>
+        <li><strong>Upsampling:</strong> Estimates and inserts new pixels between existing samples; the filter kernel determines whether edges appear blocky and jagged, softly blurred, or sharp with subtle halos.</li>
+        <li><strong>Downsampling:</strong> Reduces spatial resolution by condensing pixels; skipping pixels without prior anti-aliasing low-pass filtering or pixel-area averaging violates sampling conditions and folds fine textures into moiré aliasing artifacts.</li>
+      </ul>
+
+      <h3>Four Classic Interpolation Kernels &amp; Characteristics</h3>
+      <ul>
+        <li><strong>Nearest Neighbor:</strong> Copies the single closest pixel (1×1 neighborhood). Fastest to compute, but creates strong blockiness on upscaling and severe aliasing on downscaling.</li>
+        <li><strong>Bilinear:</strong> Computes a linear weighted average over a 2×2 neighborhood, smoothing out blocky jaggies at the cost of attenuating high-frequency edge sharpness.</li>
+        <li><strong>Bicubic:</strong> Uses a 4×4 neighborhood weighted by cubic polynomial curves, delivering superior approximation accuracy and a practical balance between edge sharpness and smooth gradients.</li>
+        <li><strong>Lanczos Resampling:</strong> Applies a windowed sinc kernel across a 6×6 or 8×8 neighborhood, preserving fine detail and suppressing downsampling aliasing best, though its negative lobes can introduce ringing halos along high-contrast edges.</li>
+      </ul>
+
+      <h3>Quality vs. Computational Speed Trade-Off</h3>
+      <p>Expanding the sampling neighborhood from 1×1 to 8×8 increases per-pixel memory reads and multiply-accumulate operations quadratically, directly impacting real-time processing throughput.</p>
+
+      <h2>Reference Diagrams &amp; Student-Created Mind Map</h2>
+      <figure>
+        <img src="https://upload.wikimedia.org/wikipedia/commons/9/90/Comparison_of_1D_and_2D_interpolation.svg" alt="Comparison of 1D and 2D interpolation methods: Nearest-neighbor, Linear/Bilinear, and Cubic/Bicubic" style="max-width: 680px;">
+        <figcaption>
+          <strong>Figure 1 (1D &amp; 2D Classic Interpolation Comparison):</strong> Black dots mark target positions and colored points mark known sample heights, visually contrasting nearest-neighbor steps, linear/bilinear ramps, and smooth cubic/bicubic curves.<br>
+          <strong>Full Title:</strong> <em>Comparison of 1D and 2D interpolation</em> (<code>Comparison_of_1D_and_2D_interpolation.svg</code>) | <strong>Author / Organization:</strong> Cmglee (Wikimedia Commons) | <strong>Type:</strong> Open Educational Vector Diagram (CC BY-SA 4.0) | <strong>Year:</strong> 2018 | <strong>URL:</strong> <a href="https://commons.wikimedia.org/wiki/File:Comparison_of_1D_and_2D_interpolation.svg" target="_blank" rel="noopener noreferrer">https://commons.wikimedia.org/wiki/File:Comparison_of_1D_and_2D_interpolation.svg</a> (see Further Reading <a href="#ref-6">[6]</a>)
+        </figcaption>
+      </figure>
+
+      <figure>
+        <img src="https://upload.wikimedia.org/wikipedia/commons/6/6a/Lanczos-kernel.svg" alt="Lanczos resampling filter kernel curves (a = 2 and a = 3) showing negative lobes" style="max-width: 560px;">
+        <figcaption>
+          <strong>Figure 2 (Lanczos Windowed-Sinc Kernel &amp; Negative Lobes):</strong> Plots the Lanczos weight function for <em>a</em> = 2 and <em>a</em> = 3; the concentrated main lobe preserves edge sharpness, while the negative side lobes below zero cause ringing halos along high-contrast transitions.<br>
+          <strong>Full Title:</strong> <em>Lanczos-kernel</em> (<code>Lanczos-kernel.svg</code>) | <strong>Author / Organization:</strong> Zapparello (Wikimedia Commons) | <strong>Type:</strong> Open Educational Vector Diagram (CC BY-SA 3.0) | <strong>Year:</strong> 2008 | <strong>URL:</strong> <a href="https://commons.wikimedia.org/wiki/File:Lanczos-kernel.svg" target="_blank" rel="noopener noreferrer">https://commons.wikimedia.org/wiki/File:Lanczos-kernel.svg</a> (see Further Reading <a href="#ref-7">[7]</a>)
+        </figcaption>
+      </figure>
+
+      <figure>
+        <img src="../images/section2markmap.png" alt="Student-created mind map: Image resizing interpolation decision tree" style="width: 100%; height: auto;">
+        <figcaption>
+          <strong>Figure 3 (Student-Created Concept Mind Map — Resizing Algorithm Selection Tree):</strong> Branches into downsampling and upsampling workflows, summarizing anti-moiré (<code>INTER_AREA</code>), pixel-art hard edges (Nearest Neighbor), real-time speed (Bilinear), balanced quality (Bicubic), and high-sharpness/low-ringing choices (Lanczos / Mitchell) (<a href="../images/section2markmap.png" target="_blank" rel="noopener noreferrer">View full-size image</a>).<br>
+          <strong>Author:</strong> 陳柏勳 (1140448) | <strong>Tool:</strong> Created with <a href="https://markmap.js.org/" target="_blank" rel="noopener noreferrer">Markmap (https://markmap.js.org/)</a> | <strong>Content References:</strong> Further Reading <a href="#ref-1">[1]</a>–<a href="#ref-5">[5]</a>
+        </figcaption>
+      </figure>
+
+      <h2>Structured Comparison Summary</h2>
+      <table>
+        <tr>
+          <th>Comparison Dimension</th>
+          <th>Nearest Neighbor</th>
+          <th>Bilinear</th>
+          <th>Bicubic</th>
+          <th>Lanczos</th>
+        </tr>
+        <tr>
+          <td><strong>Support &amp; Kernel</strong></td>
+          <td>1×1 (1 pixel), box kernel</td>
+          <td>2×2 (4 pixels), triangle linear kernel</td>
+          <td>4×4 (16 pixels), cubic polynomial kernel</td>
+          <td>6×6 or 8×8 (36–64 pixels), windowed sinc kernel</td>
+        </tr>
+        <tr>
+          <td><strong>Core Mechanism &amp; Quality</strong></td>
+          <td>Copies nearest pixel directly without blending; preserves hard pixel edges</td>
+          <td>Linearly blends four neighbors, removing blocky jaggies</td>
+          <td>Computes cubic weights over 16 pixels with sharper edges than bilinear</td>
+          <td>Truncated sinc filter maximizing fine detail and anti-aliasing</td>
+        </tr>
+        <tr>
+          <td><strong>Visual Artifacts &amp; Limits</strong></td>
+          <td>Blocky scaling and jagged diagonals; severe aliasing when shrinking</td>
+          <td>Softens high-frequency detail; residual aliasing on steep downscaling</td>
+          <td>Slight edge softening or minor overshoot depending on parameter</td>
+          <td>Negative lobes trigger ringing halos around sharp high-contrast edges</td>
+        </tr>
+        <tr>
+          <td><strong>Compute Cost &amp; Best Use</strong></td>
+          <td><strong>Lowest</strong>; pixel art, segmentation masks, ultra-fast previews</td>
+          <td><strong>Low</strong>; real-time video preview and speed-first default scaling</td>
+          <td><strong>Moderate</strong>; general photo upscaling and balanced quality</td>
+          <td><strong>Highest</strong>; high-fidelity web thumbnails and photography output</td>
+        </tr>
+        <tr>
+          <td><strong>Supporting Sources</strong></td>
+          <td><a href="#ref-2">[2]</a>, <a href="#ref-3">[3]</a>, <a href="#ref-5">[5]</a></td>
+          <td><a href="#ref-2">[2]</a>, <a href="#ref-3">[3]</a>, <a href="#ref-4">[4]</a>, <a href="#ref-5">[5]</a></td>
+          <td><a href="#ref-1">[1]</a>, <a href="#ref-2">[2]</a>, <a href="#ref-3">[3]</a>, <a href="#ref-4">[4]</a></td>
+          <td><a href="#ref-2">[2]</a>, <a href="#ref-4">[4]</a>, <a href="#ref-5">[5]</a></td>
+        </tr>
+      </table>
+      <p>Table sources: <a href="#ref-1">[1]</a> Keys (1981) IEEE TASSP, <a href="#ref-2">[2]</a> Pillow Official Handbook, <a href="#ref-3">[3]</a> STEAM OpenCV <code>cv2.resize</code> Tutorial, <a href="#ref-4">[4]</a> Getreuer / IPOL (2011), <a href="#ref-5">[5]</a> ImageMagick <em>Resampling Filters</em>.</p>
+
+      <h2>Real-World Applications</h2>
+      <ol>
+        <li>
+          <strong>Case 1: Batch Thumbnail Generation for Web &amp; Social Platforms</strong><br>
+          Downscaling high-resolution photos into multiple thumbnail sizes requires balancing moiré suppression, crisp text without halos, and server throughput.<br>
+          <strong>Sources &amp; Verified Claims:</strong> Per <a href="#ref-3">[3]</a> OpenCV tutorial, pixel-area averaging (<code>INTER_AREA</code>) effectively prevents moiré aliasing during downscaling; per <a href="#ref-2">[2]</a> Pillow's official filter comparison table, Lanczos achieves the highest downscaling quality at the slowest speed, forcing a quality–throughput trade-off; per <a href="#ref-5">[5]</a> ImageMagick's filter guide, gentler Mitchell filters are recommended over Lanczos for sharp text or diagrams prone to ringing.
+        </li>
+        <li>
+          <strong>Case 2: Real-Time Video Previews &amp; Retro Pixel-Art Rendering</strong><br>
+          Real-time video prioritizes low latency, whereas retro pixel art intentionally preserves crisp blocky pixel boundaries without blurring.<br>
+          <strong>Sources &amp; Verified Claims:</strong> Per <a href="#ref-2">[2]</a> Pillow and <a href="#ref-3">[3]</a> OpenCV documentation, real-time pipelines default to bilinear (<code>INTER_LINEAR</code>) for smooth low-cost scaling, while pixel-art assets deliberately use nearest neighbor (<code>INTER_NEAREST</code>) to maintain hard pixel edges; static photo enlargement relies on bicubic or Lanczos per <a href="#ref-1">[1]</a> Keys and <a href="#ref-4">[4]</a> IPOL evaluations to keep natural gradients smooth.
+        </li>
+      </ol>
+    </section>
+
+    <section>
+      <h2>Further Reading: Seven Annotated Resources</h2>
+      <p>Seven verified external sources (five core references 1–5 plus two open-license vector diagrams 6–7) matching in-text citations:</p>
+      <ol>
+        <li id="ref-1">
+          <strong><em>Cubic Convolution Interpolation for Digital Image Processing</em></strong><br>
+          <strong>Author / Organization:</strong> Robert G. Keys (<em>IEEE Transactions on Acoustics, Speech, and Signal Processing</em>, Vol. ASSP-29, No. 6, pp. 1153–1160) | <strong>Type &amp; Year:</strong> Peer-Reviewed Scientific Paper (Authoritative Primary Source), 1981 | <strong>DOI / URL:</strong> <a href="https://doi.org/10.1109/TASSP.1981.1163711" target="_blank" rel="noopener noreferrer">https://doi.org/10.1109/TASSP.1981.1163711</a> | <a href="https://ieeexplore.ieee.org/document/1163711" target="_blank" rel="noopener noreferrer">https://ieeexplore.ieee.org/document/1163711</a><br>
+          <strong>Concept Supported:</strong> Original mathematical derivation of 4×4 bicubic convolution interpolation and parameter selection (<em>a</em> = &minus;0.5), explaining its higher accuracy over nearest neighbor and bilinear (supports Core Concepts and Comparison Table).<br>
+          <strong>Why Open It:</strong> Introduces the foundational paper behind the "Bicubic" filter used across modern imaging software.
+        </li>
+        <li id="ref-2">
+          <strong><em>Concepts — Filters Comparison Table</em> (<em>Pillow Official Handbook</em>)</strong><br>
+          <strong>Author / Organization:</strong> Alex Clark &amp; Pillow Contributors | <strong>Type &amp; Year:</strong> Official Open-Source Library Documentation, Ongoing | <strong>URL:</strong> <a href="https://pillow.readthedocs.io/en/stable/handbook/concepts.html#filters-comparison-table" target="_blank" rel="noopener noreferrer">https://pillow.readthedocs.io/en/stable/handbook/concepts.html#filters-comparison-table</a><br>
+          <strong>Concept Supported:</strong> Direct engineering comparison of <code>NEAREST</code>, <code>BOX</code>, <code>BILINEAR</code>, <code>HAMMING</code>, <code>BICUBIC</code>, and <code>LANCZOS</code> across downscaling quality, upscaling quality, and performance (supports Comparison Table, Cases, and Section 6 link).<br>
+          <strong>Why Open It:</strong> Gives an immediate side-by-side rating of quality vs. speed for real-world thumbnail and server pipelines.
+        </li>
+        <li id="ref-3">
+          <strong><em>OpenCV Tutorial: Image Resizing, Flipping, and Rotation (<code>cv2.resize</code>)</em> (Traditional Chinese)</strong><br>
+          <strong>Author / Organization:</strong> STEAM Education Learning Network (OXXO.STUDIO) | <strong>Type &amp; Year:</strong> Visual Programming Tutorial, Ongoing | <strong>URL:</strong> <a href="https://steam.oxxostudio.tw/category/python/ai/opencv-resize.html" target="_blank" rel="noopener noreferrer">https://steam.oxxostudio.tw/category/python/ai/opencv-resize.html</a><br>
+          <strong>Concept Supported:</strong> Demonstrates <code>cv2.resize()</code> flags—<code>INTER_NEAREST</code>, <code>INTER_LINEAR</code>, <code>INTER_AREA</code>, and <code>INTER_CUBIC</code>—with visual output comparisons (supports Comparison Table and Applications).<br>
+          <strong>Why Open It:</strong> Beginner-friendly code and side-by-side images showing why area averaging prevents moiré when shrinking images.
+        </li>
+        <li id="ref-4">
+          <strong><em>Linear Methods for Image Interpolation</em> (Interactive Online Demo &amp; Companion Article)</strong><br>
+          <strong>Author / Organization:</strong> Pascal Getreuer (<em>Image Processing On Line</em>, Vol. 1, pp. 238–259) | <strong>Type &amp; Year:</strong> Peer-Reviewed Open-Access Paper &amp; Interactive Demo, 2011 | <strong>DOI / URL:</strong> <a href="https://demo.ipol.im/demo/g_linear_methods_for_image_interpolation/result?key=B1B9E333706BCE7BB191889D0E252183" target="_blank" rel="noopener noreferrer">Interactive Demo</a> | DOI <a href="https://doi.org/10.5201/ipol.2011.g_lmii" target="_blank" rel="noopener noreferrer">https://doi.org/10.5201/ipol.2011.g_lmii</a><br>
+          <strong>Concept Supported:</strong> Rigorously defines linear interpolation kernels (nearest, bilinear, bicubic, Lanczos-2/3/4), frequency response, and aliasing/blur/ringing trade-offs (supports Core Concepts and Comparison Table).<br>
+          <strong>Why Open It:</strong> Lets readers inspect live browser comparisons of different filters on the same test image alongside peer-reviewed explanations.
+        </li>
+        <li id="ref-5">
+          <strong><em>ImageMagick Examples — Resampling Filters</em></strong><br>
+          <strong>Author / Organization:</strong> Anthony Thyssen &amp; ImageMagick Studio LLC | <strong>Type &amp; Year:</strong> Technical Visual Guide &amp; Comparative Demonstration, Ongoing | <strong>URL:</strong> <a href="https://usage.imagemagick.org/filter/" target="_blank" rel="noopener noreferrer">https://usage.imagemagick.org/filter/</a><br>
+          <strong>Concept Supported:</strong> Visually breaks down Point, Triangle (Bilinear), Cubic, Mitchell, and Lanczos filter shapes and the four classic resampling artifacts: blocking, blurring, aliasing, and ringing (supports Core Concepts, Table, and Cases).<br>
+          <strong>Why Open It:</strong> Uses magnified examples to show why no single filter can simultaneously achieve zero blur, zero aliasing, and zero ringing on every image.
+        </li>
+        <li id="ref-6">
+          <strong><em>Comparison of 1D and 2D interpolation</em> (<code>Comparison_of_1D_and_2D_interpolation.svg</code>)</strong><br>
+          <strong>Author / Organization:</strong> Cmglee (Wikimedia Commons) | <strong>Type &amp; Year:</strong> Open Educational Vector Diagram (CC BY-SA 4.0), 2018 | <strong>URL:</strong> <a href="https://commons.wikimedia.org/wiki/File:Comparison_of_1D_and_2D_interpolation.svg" target="_blank" rel="noopener noreferrer">https://commons.wikimedia.org/wiki/File:Comparison_of_1D_and_2D_interpolation.svg</a><br>
+          <strong>Concept Supported:</strong> Illustrates support neighborhoods and surface smoothness across nearest-neighbor, bilinear, and bicubic interpolation (source for Figure 1).<br>
+          <strong>Why Open It:</strong> Conveys the geometric intuition from 1D curves to 2D surfaces in a single clean vector graphic.
+        </li>
+        <li id="ref-7">
+          <strong><em>Lanczos-kernel</em> (<code>Lanczos-kernel.svg</code>)</strong><br>
+          <strong>Author / Organization:</strong> Zapparello (Wikimedia Commons) | <strong>Type &amp; Year:</strong> Open Educational Vector Diagram (CC BY-SA 3.0), 2008 | <strong>URL:</strong> <a href="https://commons.wikimedia.org/wiki/File:Lanczos-kernel.svg" target="_blank" rel="noopener noreferrer">https://commons.wikimedia.org/wiki/File:Lanczos-kernel.svg</a><br>
+          <strong>Concept Supported:</strong> Visualizes Lanczos windowed-sinc support widths and negative side lobes for <em>a</em> = 2 and <em>a</em> = 3 (source for Figure 2).<br>
+          <strong>Why Open It:</strong> Shows directly where negative weights occur, making edge-ringing halos immediately understandable.
+        </li>
+      </ol>
+    </section>
+
+    <section>
+      <h2>Connections to Other Sections</h2>
+      <ul>
+        <li><a href="section-1.html">Section 1 | Digital Multimedia Representation</a>: Image resizing operates on discrete pixel grids; downsampling without low-pass pre-filtering violates Section 1's spatial sampling condition and produces moiré aliasing.</li>
+        <li><a href="section-6.html">Section 6 | Efficient Multimedia Processing</a>: Growing the filter kernel from 1×1 to 8×8 increases memory reads and arithmetic quadratically, directly governing the real-time performance trade-offs analyzed in Section 6.</li>
+      </ul>
+
+      <h2>Learning Reflection</h2>
+      <p>I used to think enlarging a blurry screenshot could make it sharper, but researching this section showed that interpolation only estimates colors from neighboring pixels and cannot invent missing detail. Pushing sharpness too aggressively creates ringing halos around text edges, while wider kernels slow down processing as discussed in Section 6; likewise, wavy moiré patterns when shrinking striped clothing happen when Section 1's sampling anti-aliasing is skipped. Checking Pillow (<a href="#ref-2">[2]</a>) and ImageMagick (<a href="#ref-5">[5]</a>) confirmed that Lanczos gives the crispest results at the slowest speed, while area averaging best prevents moiré during downscaling.</p>
+
+      <h2>AI and Source Use</h2>
+      <p>Generative AI was used to assist with literature lookup, English translation, and copyediting.</p>
+    </section>
+  </main>
+  <footer>Introduction to Multimedia Communications · Topic #3 Learning Hub</footer>
+</body>
+</html>

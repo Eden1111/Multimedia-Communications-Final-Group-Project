@@ -20,75 +20,166 @@
         <a href="section-6.html">第 6 章</a>
         <a href="resources.html">資源庫</a>
         <a href="contributions.html">分工紀錄</a>
+        <a class="lang-switch" href="en/section-1.html" lang="en">English</a>
       </nav>
   </header>
   <main>
-    <section class="notice">
-      <strong>骨架提示：</strong>本頁已套用課程範本架構並嵌入本章原創概念圖。詳細中文初稿與已查證參考來源請見 <code>section1/working/02_draft_zh.md</code> 與 <code>section1/working/01_resources_and_verification.md</code>，定稿時請以正式內容取代以下「待填」提示並刪除此區塊。
-    </section>
-
     <section>
       <h2>章節主題與負責人</h2>
-      <p><strong>章節名稱：</strong>Section 1 — Digital Multimedia Representation（數位多媒體表示）｜<strong>姓名：</strong>待填｜<strong>學號：</strong>待填</p>
+      <p><strong>章節名稱：</strong>Section 1 — Digital Multimedia Representation（數位多媒體表示）｜<strong>姓名：</strong>陳柏寧｜<strong>學號：</strong>1140438</p>
       <p class="tag"><strong>涵蓋範圍：</strong>Sampling, quantization, resolution, bit depth; digital image and signal representation.</p>
 
       <h2>核心概念</h2>
-      <p>待填：用自己的話說明本章核心技術原理、關鍵概念與適用情境（詳見 <code>section1/working/02_draft_zh.md</code>）。</p>
+      <h3>從連續類比訊號到離散數位表示</h3>
+      <p>真實世界的聲音與光影在時間、空間與強度上都是連續（Continuous）的類比訊號，但電腦只能儲存並運算有限精度的二進位數值。將類比多媒體轉換為數位表示，核心仰賴兩個彼此獨立的步驟：<strong>取樣（Sampling）</strong>與<strong>量化（Quantization）</strong>。</p>
 
-      <h2>自製概念圖</h2>
+      <h3>1. 取樣與解析度（Sampling &amp; Resolution）</h3>
+      <ul>
+        <li><strong>取樣本質：</strong>將連續的時間軸或空間軸離散化，以固定間隔記錄訊號狀態。</li>
+        <li><strong>數位音訊與奈奎斯特取樣定理：</strong>每秒記錄的樣本數稱為取樣率（Sample Rate，單位 Hz / kHz）。依據奈奎斯特取樣定理（Nyquist–Shannon Sampling Theorem），取樣率必須高於訊號最高頻率的兩倍（最高可重現頻率為取樣率的一半，稱為 Nyquist Frequency），否則高頻成分會折疊成錯誤的低頻失真，形成混疊（Aliasing）。</li>
+        <li><strong>數位影像與空間解析度：</strong>空間取樣將連續畫面切割成規則的二維網格，每一格稱為一個像素（Pixel），橫向與縱向的像素總數即構成空間解析度（Spatial Resolution，Columns × Rows）；空間取樣不足時同樣會出現邊緣鋸齒或細密紋理混疊。</li>
+      </ul>
+
+      <h3>2. 量化與位元深度（Quantization &amp; Bit Depth）</h3>
+      <ul>
+        <li><strong>量化與量化誤差：</strong>將每個取樣點的連續振幅或光強度對應至最接近的有限整數階層。連續原值與量化階層之間的捨入落差稱為量化誤差（Quantization Error），在音訊中表現為底噪（Noise Floor），在影像中則會導致平滑漸層出現階梯狀斷層，即色帶（Banding）。</li>
+        <li><strong>位元深度與動態範圍：</strong>儲存單一樣本或單一像素通道所用的位元數 <em>B</em>，決定可表達的離散階層數（2<sup><em>B</em></sup> 階）與動態範圍（Dynamic Range）。提高位元深度能縮小量化誤差、保留細膩的明暗或音量層次，但未壓縮資料量也會隨之線性增加。</li>
+      </ul>
+
+      <h3>3. 數位音訊與影像的數值陣列結構</h3>
+      <ul>
+        <li><strong>數位音訊：</strong>在記憶體中表示為一維離散數值序列（立體聲或多聲道則為多條平行序列），依序記錄隨時間變化的振幅數值。</li>
+        <li><strong>數位影像：</strong>灰階影像表示為二維像素矩陣（Rows × Columns），彩色影像則擴展為三維多通道陣列（例如 RGB 具 3 個通道，每通道常見為 8-bit、數值範圍 0–255，合稱 24-bit 彩色）。</li>
+      </ul>
+
+      <h3>4. 品質與資料量的基礎權衡</h3>
+      <p>未壓縮多媒體的資料量直接取決於取樣密度、通道數與位元深度的乘積——影像為「寬 × 高 × 通道數 × 位元深度」，音訊為「取樣率 × 位元深度 × 聲道數」。提高取樣率、解析度或位元深度能同步提升細節與動態範圍，但必然伴隨儲存空間與傳輸頻寬的線性成長，這也是後續所有多媒體壓縮與處理演算法必須面對的起點。</p>
+
+      <h2>自製概念心智圖</h2>
       <figure>
-        <img src="images/sampling_quantization_bitdepth.svg" alt="Sampling, Quantization, and Bit Depth Diagram">
-        <figcaption>原創概念圖：1D 訊號取樣與量化位元深度（3-bit vs. 6-bit），以及 2D 像素矩陣與 2-bit / 4-bit / 8-bit 灰階漸層對比（繪圖腳本見 section1/diagrams/generate_diagram.py）。（備用點陣圖：<a href="images/sampling_quantization_bitdepth.png">sampling_quantization_bitdepth.png</a>）</figcaption>
+        <img src="images/section1markmap.png" alt="自製心智圖：數位多媒體表示（Digital Multimedia Representation）總覽" style="width: 100%; height: auto;">
+        <figcaption>
+          <strong>自製概念心智圖（數位多媒體表示總覽）：</strong>統整取樣與解析度、量化與位元深度、數值陣列與資料量權衡、數位音訊／影像實際應用分工，以及連向第 2 章與第 5 章之跨章節技術關聯（<a href="images/section1markmap.png" target="_blank" rel="noopener noreferrer">點此檢視原尺寸大圖</a>）。<br>
+          <strong>作者：</strong>陳柏寧（1140438）｜<strong>繪製工具：</strong>使用 <a href="https://markmap.js.org/" target="_blank" rel="noopener noreferrer">Markmap（https://markmap.js.org/）</a> 自行繪製｜<strong>內容參考來源：</strong>延伸閱讀 <a href="#ref-1">[1]</a>–<a href="#ref-5">[5]</a>
+        </figcaption>
       </figure>
 
       <h2>比較或結構化摘要</h2>
       <table>
         <tr>
           <th>比較項目</th>
-          <th>方法 / 項目 A</th>
-          <th>方法 / 項目 B</th>
+          <th>數位影像（Digital Image）</th>
+          <th>數位音訊（Digital Audio）</th>
         </tr>
         <tr>
-          <td>待填</td>
-          <td>待填</td>
-          <td>待填</td>
+          <td><strong>取樣與解析度定義</strong></td>
+          <td>將連續空間切割為離散像素網格，以寬乘高（像素數）衡量空間解析度</td>
+          <td>以固定時間間隔測量連續聲波振幅，以取樣率（Hz 或 kHz）衡量時間解析度</td>
+        </tr>
+        <tr>
+          <td><strong>取樣對品質的影響</strong></td>
+          <td>像素數越高，可呈現越精細的空間細節與物體邊緣</td>
+          <td>取樣率越高，Nyquist 頻率上限越高，可捕捉的高頻範圍越廣</td>
+        </tr>
+        <tr>
+          <td><strong>取樣不足之典型失真</strong></td>
+          <td>邊緣鋸齒、馬賽克感、細密紋理混疊（Aliasing）</td>
+          <td>超過 Nyquist 頻率之高頻折疊成錯誤低頻失真（Aliasing）</td>
+        </tr>
+        <tr>
+          <td><strong>量化定義</strong></td>
+          <td>將每個像素的連續光強度對應至有限整數階級</td>
+          <td>將每個時間樣本的連續振幅對應至有限整數或浮點階級</td>
+        </tr>
+        <tr>
+          <td><strong>量化不足之典型失真</strong></td>
+          <td>灰階或色彩漸層出現明顯階梯狀斷層，即色帶（Banding）</td>
+          <td>量化誤差增大，聽感上出現明顯底噪或量化雜訊</td>
+        </tr>
+        <tr>
+          <td><strong>位元深度與常見規格</strong></td>
+          <td>單通道或單像素位元數；常見 1-bit、每通道 8-bit（RGB 24-bit）、12-bit 或 16-bit</td>
+          <td>單一樣本位元數；常見 16-bit、24-bit、編輯用 32-bit 浮點數</td>
+        </tr>
+        <tr>
+          <td><strong>位元深度對品質與動態範圍影響</strong></td>
+          <td>每通道 8-bit 有 256 階（RGB 逾 1,600 萬色）；16-bit 有 65,536 階，大幅提升色調精度與調色寬容度</td>
+          <td>決定訊噪比與動態範圍（16-bit 理論約 96 dB、24-bit 約 144 dB），高精度格式利於混音與後製</td>
+        </tr>
+        <tr>
+          <td><strong>數值結構與未壓縮資料量</strong></td>
+          <td>二維像素矩陣（灰階）或三維多通道陣列（彩色）；資料量與「寬 × 高 × 通道數 × 位元深度」成正比</td>
+          <td>一維時間數值序列（多聲道為平行序列）；資料量與「取樣率 × 位元深度 × 聲道數」成正比</td>
         </tr>
       </table>
-      <p>表格資料來源：待填。</p>
+      <p>表格資料來源：<a href="#ref-1">[1]</a> DICOM PS3.3（Section C.7.6.3）、<a href="#ref-2">[2]</a> Adobe Photoshop 位元深度官方文件、<a href="#ref-3">[3]</a> Xiph.Org Digital Show &amp; Tell、<a href="#ref-4">[4]</a> CS Field Guide（University of Canterbury）、<a href="#ref-5">[5]</a> Audacity Manual Digital Audio。</p>
 
       <h2>實際應用</h2>
       <ol>
-        <li>案例一：待填；來源與支持的主張：待填。</li>
-        <li>案例二：待填；來源與支持的主張：待填。</li>
+        <li>
+          <strong>案例一：標準 CD 數位音訊（44.1 kHz / 16-bit PCM）與錄音後製精度分工</strong><br>
+          數位音訊在「最終播放」與「製作編輯」階段對取樣率與位元深度有不同考量：一般發行規格須兼顧人耳聽覺範圍與檔案大小，而混音後製則需要更高的量化精度，避免多次特效運算累積底噪與失真。<br>
+          <strong>來源與支持的主張：</strong>依據 <a href="#ref-5">[5]</a> Audacity Manual Digital Audio，標準 CD 採用 44.1 kHz 取樣率，對應 22.05 kHz 的 Nyquist 頻率，足以完整覆蓋人耳約 20 kHz 的聽覺上限並預留抗混疊濾波緩衝；依據 <a href="#ref-3">[3]</a> Xiph.Org Digital Show &amp; Tell 與 <a href="#ref-5">[5]</a> Audacity Manual，16-bit 提供約 96 dB 的理論動態範圍，搭配抖動（Dither）已滿足播放需求，而製作階段採用 24-bit（約 144 dB）或 32-bit 浮點數則能壓低底噪並提供充足動態餘裕（Headroom），待後製完成再輸出為標準播放格式。
+        </li>
+        <li>
+          <strong>案例二：醫療影像（DICOM 12/16-bit）與專業攝影後製（8-bit vs. 16-bit/通道）</strong><br>
+          一般網頁與日常顯示使用每通道 8-bit（RGB 共 24-bit）即足以呈現流暢色彩，但在醫療臨床判讀與專業調色中，對灰階動態範圍與明暗過渡的要求遠高於 256 階，必須透過更高位元深度避免細節流失與色帶斷層。<br>
+          <strong>來源與支持的主張：</strong>依據 <a href="#ref-4">[4]</a> CS Field Guide，一般 RGB 24-bit 影像每通道為 8-bit（256 階、逾 1,600 萬色），適合日常顯示與傳輸；依據 <a href="#ref-1">[1]</a> DICOM PS3.3（Section C.7.6.3）國際醫療影像標準，CT 與 MR 影像除規範 Rows、Columns 與 Samples per Pixel 外，更將記憶體配置位元（Bits Allocated，常為 16-bit）與實際有效位元深度（Bits Stored，如 12-bit）分開定義，以保留臨床診斷所需的高精度灰階；依據 <a href="#ref-2">[2]</a> Adobe Photoshop 位元深度官方文件，專業影像編修採用 16-bit/通道（每通道 65,536 階）可大幅提升調色寬容度、防止大幅拉亮陰影或調整曲線時產生色帶（Banding），最後分享時再轉回 8-bit。
+        </li>
       </ol>
     </section>
 
     <section>
-      <h2>延伸閱讀：至少五項附註資源</h2>
-      <p>每項須附完整標題、作者／組織、類型、年份（如有）、有效 DOI／網址、支持概念與閱讀理由。至少一項須為權威技術資料（候選與查核紀錄見 <code>section1/working/01_resources_and_verification.md</code>）。</p>
+      <h2>延伸閱讀：五項附註資源</h2>
+      <p>以下完整標註本頁所引用之五筆外部資源（涵蓋國際醫療影像標準、專業軟體官方文件、示波器實測教學影片、大學互動教材與開源音訊手冊），編號 1–5 與內文標記一致：</p>
       <ol>
-        <li>[R1] 待填：標題｜作者／組織｜類型與年份｜DOI／網址｜支持概念｜閱讀理由</li>
-        <li>[R2] 待填：標題｜作者／組織｜類型與年份｜DOI／網址｜支持概念｜閱讀理由</li>
-        <li>[R3] 待填：標題｜作者／組織｜類型與年份｜DOI／網址｜支持概念｜閱讀理由</li>
-        <li>[R4] 待填：標題｜作者／組織｜類型與年份｜DOI／網址｜支持概念｜閱讀理由</li>
-        <li>[R5] 待填：標題｜作者／組織｜類型與年份｜DOI／網址｜支持概念｜閱讀理由</li>
+        <li id="ref-1">
+          <strong><em>DICOM PS3.3: Information Object Definitions — Section C.7.6.3 Image Pixel Module</em></strong><br>
+          <strong>作者／組織：</strong>DICOM Standards Committee / National Electrical Manufacturers Association (NEMA)｜<strong>類型與年份：</strong>International Technical Standard（國際醫療影像標準，一手權威資料），Ongoing (Current Edition)｜<strong>網址：</strong><a href="https://dicom.nema.org/medical/dicom/current/output/chtml/part03/sect_C.7.6.3.html" target="_blank" rel="noopener noreferrer">https://dicom.nema.org/medical/dicom/current/output/chtml/part03/sect_C.7.6.3.html</a><br>
+          <strong>支持概念：</strong>規範數位影像像素陣列的關鍵中繼資料屬性，包含 <code>Rows</code>、<code>Columns</code>、<code>Samples per Pixel</code>，以及記憶體配置位元（<code>Bits Allocated</code>）與實際有效位元（<code>Bits Stored</code>）分開定義之標準架構（支撐比較表、案例二與學習反思）。<br>
+          <strong>閱讀理由：</strong>直接對照臨床 CT／MR 醫療影像採用的國際標準，理解高精度位元深度在記憶體對齊與有效精度之間的實務設計。
+        </li>
+        <li id="ref-2">
+          <strong><em>Bit depth and preferences</em>（<em>Adobe Photoshop User Guide</em>）</strong><br>
+          <strong>作者／組織：</strong>Adobe Inc.｜<strong>類型與年份：</strong>Official Software Documentation（專業影像軟體官方技術文件），Ongoing｜<strong>網址：</strong><a href="https://helpx.adobe.com/photoshop/using/bit-depth.html" target="_blank" rel="noopener noreferrer">https://helpx.adobe.com/photoshop/using/bit-depth.html</a><br>
+          <strong>支持概念：</strong>比較 1-bit、8-bit/通道（256 階，RGB 24-bit 逾 1,600 萬色）、16-bit/通道（65,536 階）與 32-bit HDR 在色階精度、色帶（Banding）抑制與調色寬容度上的差異（支撐核心概念、比較表與案例二）。<br>
+          <strong>閱讀理由：</strong>清楚呈現不同位元深度在實際影像後製流程中的取捨，說明為何專業調色採 16-bit 編輯、輸出分享前再轉回 8-bit。
+        </li>
+        <li id="ref-3">
+          <strong><em>Digital Show &amp; Tell</em>（Xiph.Org Video Presentations）</strong><br>
+          <strong>作者／組織：</strong>Christopher &ldquo;Monty&rdquo; Montgomery（Xiph.Org Foundation）｜<strong>類型與年份：</strong>Technical Demonstration Video（技術示範與示波器實測影片），2013｜<strong>網址：</strong><a href="https://xiph.org/video/vid2.shtml" target="_blank" rel="noopener noreferrer">https://xiph.org/video/vid2.shtml</a><br>
+          <strong>支持概念：</strong>以真實類比／數位示波器實測演示取樣定理、量化雜訊、抖動（Dither）與 16-bit vs. 24-bit 動態範圍差異，直接破除「數位音訊是階梯狀鋸齒波」的常見迷思（支撐比較表、案例一與學習反思）。<br>
+          <strong>閱讀理由：</strong>親眼透過儀器量測畫面看懂取樣還原波形為何本就平滑，以及提高位元深度真正改變的是底噪與動態範圍。
+        </li>
+        <li id="ref-4">
+          <strong><em>Data Representation: Images and Colours</em>（<em>Computer Science Field Guide</em>）</strong><br>
+          <strong>作者／組織：</strong>Computer Science Education Research Group, University of Canterbury｜<strong>類型與年份：</strong>University Open Interactive Textbook（大學開放互動式教學教材），Ongoing｜<strong>網址：</strong><a href="https://www.csfieldguide.org.nz/en/chapters/data-representation/images-and-colours/" target="_blank" rel="noopener noreferrer">https://www.csfieldguide.org.nz/en/chapters/data-representation/images-and-colours/</a><br>
+          <strong>支持概念：</strong>說明二維像素網格、RGB 三通道 24-bit（每通道 8-bit，0–255）二進位表示法，以及解析度與位元深度對影像檔案大小的直接影響（支撐核心概念、比較表與案例二）。<br>
+          <strong>閱讀理由：</strong>內建互動式像素檢視與 RGB 混色工具，無須寫程式就能直觀觀察像素放大後的數值結構與色彩位元深度。
+        </li>
+        <li id="ref-5">
+          <strong><em>Digital Audio</em>（<em>Audacity Manual</em>）</strong><br>
+          <strong>作者／組織：</strong>Audacity Team｜<strong>類型與年份：</strong>Official Open-Source Software Manual（開源音訊軟體官方手冊），Ongoing｜<strong>網址：</strong><a href="https://manual.audacityteam.org/man/digital_audio.html" target="_blank" rel="noopener noreferrer">https://manual.audacityteam.org/man/digital_audio.html</a><br>
+          <strong>支持概念：</strong>講解數位音訊取樣率（如標準 CD 的 44.1 kHz 對應 22.05 kHz Nyquist 頻率）、樣本格式（16-bit、24-bit、32-bit 浮點數）與動態餘裕（Headroom）在錄音混音中的作用（支撐比較表與案例一）。<br>
+          <strong>閱讀理由：</strong>從真實音訊編輯軟體的角度切入，幫助讀者快速理解為何播放標準與錄音後製階段會選用不同的取樣率與位元深度。
+        </li>
       </ol>
     </section>
 
     <section>
       <h2>與其他章節的關係</h2>
       <ul>
-        <li><a href="section-2.html">第 2 章｜Image Resizing and Interpolation（影像縮放與內插）</a>：待填：說明離散像素網格如何引出縮放重取樣與插值需求。</li>
-        <li><a href="section-5.html">第 5 章｜Color-Space Transformations（色彩空間轉換）</a>：待填：說明像素位元深度與 RGB 多通道數值如何銜接色彩空間轉換。</li>
+        <li><a href="section-2.html">第 2 章｜Image Resizing and Interpolation（影像縮放與內插）</a>：數位影像存在於固定間距的離散取樣網格上，放大或縮小尺寸時無法直接拉長像素，必須重新取樣並透過內插濾波核估計新位置的數值；若縮小影像時未先妥善處理高頻細節，便會違反本章的空間取樣條件，引發混疊與摩爾紋。</li>
+        <li><a href="section-5.html">第 5 章｜Color-Space Transformations（色彩空間轉換）</a>：理解單一像素如何以位元深度與多通道數值陣列（例如單通道灰階或三通道 RGB）表示，是進一步探討不同色彩模型（如 RGB、Grayscale、HSV、YCbCr）之間數值轉換與色度取捨的共同基礎。</li>
       </ul>
 
       <h2>學習反思</h2>
-      <p>待填：約 100–150 字；包含主要心得、一項限制或常見誤解、以及一項已查證的主張及其來源。</p>
+      <p>整理完這一章後，我釐清「取樣」與「量化」分別處理不同維度：取樣決定時間或空間的離散密度，影響頻寬上限與影像細節；量化與位元深度則決定振幅或亮度的精細度，影響底噪與色階平滑，兩者共同決定未壓縮檔案的品質與大小，也是第 2 章縮放與第 5 章色彩轉換的前提。過去我誤以為數位音訊是階梯鋸齒，必須拉高位元深度才能磨平波形，但看了 Xiph.Org（<a href="#ref-3">[3]</a>）示波器實測才知道還原波形本就平滑，位元深度改變的是底噪與動態範圍。另外，查閱 DICOM PS3.3（<a href="#ref-1">[1]</a>）官方標準也確認醫療影像會將記憶體配置（Bits Allocated）與實際有效位元（Bits Stored）分開定義，並非兩者相同。</p>
 
       <h2>AI and Source Use</h2>
-      <p>待填：使用的 AI 工具與用途；若未使用也請註明，並說明如何查證資料。</p>
+      <p>使用 AI 輔助查詢資料、翻譯英文、修正文案。</p>
     </section>
   </main>
-  <footer>Introduction to Multimedia Communications · Topic #3 Learning Hub（骨架版本）</footer>
+  <footer>Introduction to Multimedia Communications · Topic #3 Learning Hub</footer>
 </body>
 </html>

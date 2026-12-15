@@ -1,0 +1,185 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Section 1 | Digital Multimedia Representation | Learning Hub</title>
+  <link rel="stylesheet" href="../style.css">
+</head>
+<body>
+  <header>
+    <p>INTRODUCTION TO MULTIMEDIA COMMUNICATIONS · TOPIC #3</p>
+    <h1>Section 1 | Digital Multimedia Representation</h1>
+      <nav aria-label="Primary navigation">
+        <a href="index.html">Home</a>
+        <a href="section-1.html">Section 1</a>
+        <a href="section-2.html">Section 2</a>
+        <a href="section-3.html">Section 3</a>
+        <a href="section-4.html">Section 4</a>
+        <a href="section-5.html">Section 5</a>
+        <a href="section-6.html">Section 6</a>
+        <a href="resources.html">Resources</a>
+        <a href="contributions.html">Contributions</a>
+        <a class="lang-switch" href="../section-1.html" lang="zh-Hant">繁體中文</a>
+      </nav>
+  </header>
+  <main>
+    <section>
+      <h2>Section Topic &amp; Author</h2>
+      <p><strong>Section:</strong> Section 1 — Digital Multimedia Representation | <strong>Author:</strong> 陳柏寧 | <strong>Student ID:</strong> 1140438</p>
+      <p class="tag"><strong>Coverage:</strong> Sampling, quantization, resolution, bit depth; digital image and signal representation.</p>
+
+      <h2>Core Concepts</h2>
+      <h3>From Continuous Analog Signals to Discrete Digital Representation</h3>
+      <p>Real-world sound and light are continuous across time, space, and intensity, whereas computers can only store and compute finite-precision binary numbers. Converting analog multimedia into digital form relies on two independent stages: <strong>Sampling</strong> and <strong>Quantization</strong>.</p>
+
+      <h3>1. Sampling &amp; Resolution</h3>
+      <ul>
+        <li><strong>Essence of Sampling:</strong> Discretizing the continuous time or space axis by measuring signal values at fixed intervals.</li>
+        <li><strong>Digital Audio &amp; Nyquist–Shannon Sampling Theorem:</strong> The number of samples recorded per second is the sample rate (measured in Hz or kHz). According to the Nyquist–Shannon Sampling Theorem, the sample rate must exceed twice the highest frequency component in the signal (the highest faithfully reproducible frequency is half the sample rate, known as the Nyquist frequency); otherwise, higher frequencies fold back into false low-frequency distortion known as <strong>aliasing</strong>.</li>
+        <li><strong>Digital Images &amp; Spatial Resolution:</strong> Spatial sampling partitions a continuous scene into a regular 2D grid of picture elements (pixels). The horizontal and vertical pixel counts define spatial resolution (Columns × Rows); insufficient spatial sampling causes jagged edges or moiré aliasing on fine textures.</li>
+      </ul>
+
+      <h3>2. Quantization &amp; Bit Depth</h3>
+      <ul>
+        <li><strong>Quantization &amp; Quantization Error:</strong> Mapping each sampled continuous amplitude or light intensity to the nearest discrete integer level. The rounding discrepancy between the original value and the quantized level is quantization error, which appears as a noise floor in audio and as stepped tonal discontinuities—known as <strong>banding</strong>—in smooth image gradients.</li>
+        <li><strong>Bit Depth &amp; Dynamic Range:</strong> The number of bits <em>B</em> allocated per audio sample or per image channel determines the total number of discrete levels (2<sup><em>B</em></sup>) and the dynamic range. Increasing bit depth reduces quantization error and preserves subtle tonal or loudness nuances, but linearly increases uncompressed data size.</li>
+      </ul>
+
+      <h3>3. Numerical Array Structures for Audio &amp; Images</h3>
+      <ul>
+        <li><strong>Digital Audio:</strong> Stored in memory as a 1D sequence of discrete amplitude values over time (stereo or multi-channel audio uses parallel sequences).</li>
+        <li><strong>Digital Images:</strong> Grayscale images are stored as 2D pixel matrices (Rows × Columns), while color images extend into 3D multi-channel arrays (for example, RGB has 3 channels, commonly 8-bit per channel ranging 0–255, forming 24-bit color).</li>
+      </ul>
+
+      <h3>4. Fundamental Quality vs. Data Volume Trade-Off</h3>
+      <p>Uncompressed multimedia size is directly proportional to the product of sampling density, channel count, and bit depth—<code>Width × Height × Channels × Bit Depth</code> for images, and <code>Sample Rate × Bit Depth × Channels</code> for audio. Raising sample rate, resolution, or bit depth improves fidelity and dynamic range at the cost of linear growth in storage and bandwidth, establishing the starting point for all downstream compression and processing algorithms.</p>
+
+      <h2>Student-Created Concept Mind Map</h2>
+      <figure>
+        <img src="../images/section1markmap.png" alt="Student-created mind map: Digital Multimedia Representation overview" style="width: 100%; height: auto;">
+        <figcaption>
+          <strong>Student-Created Concept Mind Map (Digital Multimedia Representation Overview):</strong> Summarizes sampling and resolution, quantization and bit depth, numerical array structures and data-volume trade-offs, practical audio/image specifications, and cross-section links to Sections 2 and 5 (<a href="../images/section1markmap.png" target="_blank" rel="noopener noreferrer">View full-size image</a>).<br>
+          <strong>Author:</strong> 陳柏寧 (1140438) | <strong>Tool:</strong> Created with <a href="https://markmap.js.org/" target="_blank" rel="noopener noreferrer">Markmap (https://markmap.js.org/)</a> | <strong>Content References:</strong> Further Reading <a href="#ref-1">[1]</a>–<a href="#ref-5">[5]</a>
+        </figcaption>
+      </figure>
+
+      <h2>Structured Comparison Summary</h2>
+      <table>
+        <tr>
+          <th>Comparison Dimension</th>
+          <th>Digital Image</th>
+          <th>Digital Audio</th>
+        </tr>
+        <tr>
+          <td><strong>Sampling &amp; Resolution</strong></td>
+          <td>Partitions continuous 2D space into a discrete pixel grid; measured by Width × Height (pixel count).</td>
+          <td>Measures continuous sound-wave amplitude at fixed time intervals; measured by sample rate (Hz / kHz).</td>
+        </tr>
+        <tr>
+          <td><strong>Impact of Sampling on Quality</strong></td>
+          <td>Higher pixel counts capture finer spatial details and sharper object edges.</td>
+          <td>Higher sample rates raise the Nyquist limit, capturing a wider high-frequency range.</td>
+        </tr>
+        <tr>
+          <td><strong>Under-Sampling Artifacts</strong></td>
+          <td>Jagged edges, blockiness, and fine-pattern moiré aliasing.</td>
+          <td>Frequencies above the Nyquist limit fold back into erroneous low-frequency aliasing distortion.</td>
+        </tr>
+        <tr>
+          <td><strong>Quantization Definition</strong></td>
+          <td>Maps each pixel's continuous light intensity to finite discrete integer levels.</td>
+          <td>Maps each time sample's continuous amplitude to finite integer or floating-point levels.</td>
+        </tr>
+        <tr>
+          <td><strong>Insufficient Quantization Artifacts</strong></td>
+          <td>Visible stepped tonal transitions (banding) in smooth grayscale or color gradients.</td>
+          <td>Increased quantization error, audible as an elevated noise floor or quantization noise.</td>
+        </tr>
+        <tr>
+          <td><strong>Bit Depth &amp; Common Formats</strong></td>
+          <td>Bits per channel or pixel; commonly 1-bit, 8-bit/channel (24-bit RGB), 12-bit, or 16-bit.</td>
+          <td>Bits per sample; commonly 16-bit, 24-bit, or 32-bit float for editing.</td>
+        </tr>
+        <tr>
+          <td><strong>Bit Depth Impact on Fidelity &amp; Dynamic Range</strong></td>
+          <td>8-bit/channel yields 256 levels (&gt;16M RGB colors); 16-bit yields 65,536 levels, greatly expanding color-grading latitude.</td>
+          <td>Governs SNR and dynamic range (~96 dB for 16-bit, ~144 dB for 24-bit); higher precision aids mixing and post-production.</td>
+        </tr>
+        <tr>
+          <td><strong>Array Structure &amp; Uncompressed Size</strong></td>
+          <td>2D matrix (grayscale) or 3D multi-channel array (color); proportional to Width × Height × Channels × Bit Depth.</td>
+          <td>1D time sequence (parallel sequences for multi-channel); proportional to Sample Rate × Bit Depth × Channels.</td>
+        </tr>
+      </table>
+      <p>Table sources: <a href="#ref-1">[1]</a> DICOM PS3.3 (Section C.7.6.3), <a href="#ref-2">[2]</a> Adobe Photoshop Bit Depth Guide, <a href="#ref-3">[3]</a> Xiph.Org Digital Show &amp; Tell, <a href="#ref-4">[4]</a> CS Field Guide (University of Canterbury), <a href="#ref-5">[5]</a> Audacity Manual Digital Audio.</p>
+
+      <h2>Real-World Applications</h2>
+      <ol>
+        <li>
+          <strong>Case 1: Standard CD Audio (44.1 kHz / 16-bit PCM) vs. Studio Production Precision</strong><br>
+          Digital audio balances different goals during final playback versus studio editing: distribution standards prioritize covering human hearing with compact file size, while mixing requires higher quantization precision to avoid accumulating noise across repeated effects.<br>
+          <strong>Sources &amp; Verified Claims:</strong> According to <a href="#ref-5">[5]</a> Audacity Manual <em>Digital Audio</em>, standard CDs use a 44.1 kHz sample rate (22.05 kHz Nyquist limit), comfortably covering the ~20 kHz human hearing limit with anti-aliasing filter headroom. According to <a href="#ref-3">[3]</a> Xiph.Org <em>Digital Show &amp; Tell</em> and <a href="#ref-5">[5]</a> Audacity Manual, 16-bit PCM provides ~96 dB theoretical dynamic range—sufficient for playback with dithering—while production uses 24-bit (~144 dB) or 32-bit float to lower the noise floor and preserve headroom before final export.
+        </li>
+        <li>
+          <strong>Case 2: Medical Imaging (DICOM 12/16-bit) &amp; Professional Photo Editing (8-bit vs. 16-bit/Channel)</strong><br>
+          Standard web and everyday displays use 8-bit/channel (24-bit RGB), but clinical diagnostics and high-end photo grading demand far more than 256 grayscale levels to prevent detail loss and tonal banding.<br>
+          <strong>Sources &amp; Verified Claims:</strong> According to <a href="#ref-4">[4]</a> CS Field Guide, standard 24-bit RGB (8-bit per channel, 256 levels, over 16 million colors) suits everyday viewing. Under <a href="#ref-1">[1]</a> DICOM PS3.3 (Section C.7.6.3), CT and MR images define <code>Rows</code>, <code>Columns</code>, and <code>Samples per Pixel</code> while separating memory container width (<code>Bits Allocated</code>, typically 16-bit) from effective precision (<code>Bits Stored</code>, e.g., 12-bit) to preserve diagnostic grayscale accuracy. According to <a href="#ref-2">[2]</a> Adobe Photoshop documentation, editing in 16-bit/channel (65,536 levels) prevents banding during heavy tonal adjustments before converting back to 8-bit for sharing.
+        </li>
+      </ol>
+    </section>
+
+    <section>
+      <h2>Further Reading: Five Annotated Resources</h2>
+      <p>Below are five verified external resources spanning an international medical standard, official software documentation, oscilloscope demonstrations, an interactive university textbook, and an open-source audio manual (numbers 1–5 match in-text citations):</p>
+      <ol>
+        <li id="ref-1">
+          <strong><em>DICOM PS3.3: Information Object Definitions — Section C.7.6.3 Image Pixel Module</em></strong><br>
+          <strong>Author / Organization:</strong> DICOM Standards Committee / National Electrical Manufacturers Association (NEMA) | <strong>Type &amp; Year:</strong> International Technical Standard (Authoritative Primary Source), Ongoing | <strong>URL:</strong> <a href="https://dicom.nema.org/medical/dicom/current/output/chtml/part03/sect_C.7.6.3.html" target="_blank" rel="noopener noreferrer">https://dicom.nema.org/medical/dicom/current/output/chtml/part03/sect_C.7.6.3.html</a><br>
+          <strong>Concept Supported:</strong> Specifies core digital image pixel metadata including <code>Rows</code>, <code>Columns</code>, <code>Samples per Pixel</code>, and the distinction between <code>Bits Allocated</code> and <code>Bits Stored</code> (supports Comparison Table, Case 2, and Reflection).<br>
+          <strong>Why Open It:</strong> Lets learners inspect an active clinical standard to see how byte-aligned memory allocation and effective bit depth are engineered separately in real medical imaging.
+        </li>
+        <li id="ref-2">
+          <strong><em>Bit depth and preferences</em> (<em>Adobe Photoshop User Guide</em>)</strong><br>
+          <strong>Author / Organization:</strong> Adobe Inc. | <strong>Type &amp; Year:</strong> Official Software Documentation, Ongoing | <strong>URL:</strong> <a href="https://helpx.adobe.com/photoshop/using/bit-depth.html" target="_blank" rel="noopener noreferrer">https://helpx.adobe.com/photoshop/using/bit-depth.html</a><br>
+          <strong>Concept Supported:</strong> Compares 1-bit, 8-bit/channel (256 levels), 16-bit/channel (65,536 levels), and 32-bit HDR in terms of tonal precision, banding prevention, and editing latitude (supports Core Concepts, Comparison Table, and Case 2).<br>
+          <strong>Why Open It:</strong> Clearly illustrates practical trade-offs across bit depths and explains why professionals edit in 16-bit before exporting to 8-bit.
+        </li>
+        <li id="ref-3">
+          <strong><em>Digital Show &amp; Tell</em> (Xiph.Org Video Presentations)</strong><br>
+          <strong>Author / Organization:</strong> Christopher &ldquo;Monty&rdquo; Montgomery (Xiph.Org Foundation) | <strong>Type &amp; Year:</strong> Technical Demonstration Video, 2013 | <strong>URL:</strong> <a href="https://xiph.org/video/vid2.shtml" target="_blank" rel="noopener noreferrer">https://xiph.org/video/vid2.shtml</a><br>
+          <strong>Concept Supported:</strong> Uses real analog/digital oscilloscopes to demonstrate the sampling theorem, quantization noise, dithering, and 16-bit vs. 24-bit dynamic range, debunking the "stair-stepped digital audio" myth (supports Comparison Table, Case 1, and Reflection).<br>
+          <strong>Why Open It:</strong> Provides direct hardware-measured proof that reconstructed band-limited waveforms are smooth and that bit depth controls the noise floor rather than waveform smoothness.
+        </li>
+        <li id="ref-4">
+          <strong><em>Data Representation: Images and Colours</em> (<em>Computer Science Field Guide</em>)</strong><br>
+          <strong>Author / Organization:</strong> Computer Science Education Research Group, University of Canterbury | <strong>Type &amp; Year:</strong> University Open Interactive Textbook, Ongoing | <strong>URL:</strong> <a href="https://www.csfieldguide.org.nz/en/chapters/data-representation/images-and-colours/" target="_blank" rel="noopener noreferrer">https://www.csfieldguide.org.nz/en/chapters/data-representation/images-and-colours/</a><br>
+          <strong>Concept Supported:</strong> Explains 2D pixel grids, 24-bit RGB binary representation (8 bits per channel, 0–255), and how resolution and bit depth directly affect image file size (supports Core Concepts, Comparison Table, and Case 2).<br>
+          <strong>Why Open It:</strong> Includes built-in interactive pixel viewers and RGB mixers so learners can inspect raw pixel numbers visually without writing code.
+        </li>
+        <li id="ref-5">
+          <strong><em>Digital Audio</em> (<em>Audacity Manual</em>)</strong><br>
+          <strong>Author / Organization:</strong> Audacity Team | <strong>Type &amp; Year:</strong> Official Open-Source Software Manual, Ongoing | <strong>URL:</strong> <a href="https://manual.audacityteam.org/man/digital_audio.html" target="_blank" rel="noopener noreferrer">https://manual.audacityteam.org/man/digital_audio.html</a><br>
+          <strong>Concept Supported:</strong> Explains sample rates (including CD 44.1 kHz and its 22.05 kHz Nyquist limit), sample formats (16-bit, 24-bit, 32-bit float), and headroom during recording and mixing (supports Comparison Table and Case 1).<br>
+          <strong>Why Open It:</strong> Connects sampling and quantization theory directly to real audio editing workflows and format choices.
+        </li>
+      </ol>
+    </section>
+
+    <section>
+      <h2>Connections to Other Sections</h2>
+      <ul>
+        <li><a href="section-2.html">Section 2 | Image Resizing and Interpolation</a>: Because digital images live on a fixed discrete sampling grid, resizing cannot simply stretch pixels—it requires resampling and interpolation filters; downsampling without handling high-frequency detail violates this section's spatial sampling condition and triggers moiré aliasing.</li>
+        <li><a href="section-5.html">Section 5 | Color-Space Transformations</a>: Understanding how each pixel is stored with bit depth and multi-channel numeric arrays (e.g., grayscale or 3-channel RGB) forms the shared foundation for converting between RGB, Grayscale, HSV, and YCbCr and applying chroma subsampling.</li>
+      </ul>
+
+      <h2>Learning Reflection</h2>
+      <p>Organizing this section clarified that sampling and quantization govern two distinct dimensions: sampling controls temporal or spatial density—setting bandwidth limits and image detail—while quantization and bit depth control amplitude or tonal precision, affecting noise floors and gradient smoothness. Together they determine uncompressed quality and size, laying the foundation for resizing in Section 2 and color conversion in Section 5. I previously assumed digital audio waveforms were jagged staircases requiring higher bit depth to smooth out, but watching Xiph.Org's oscilloscope demonstration (<a href="#ref-3">[3]</a>) showed that reconstructed waveforms are already smooth and bit depth actually alters the noise floor and dynamic range. Checking DICOM PS3.3 (<a href="#ref-1">[1]</a>) also verified that medical imaging separates memory allocation (<code>Bits Allocated</code>) from effective precision (<code>Bits Stored</code>).</p>
+
+      <h2>AI and Source Use</h2>
+      <p>Generative AI was used to assist with literature lookup, English translation, and copyediting.</p>
+    </section>
+  </main>
+  <footer>Introduction to Multimedia Communications · Topic #3 Learning Hub</footer>
+</body>
+</html>

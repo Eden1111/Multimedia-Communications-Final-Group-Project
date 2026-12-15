@@ -1,0 +1,226 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Section 4 | Frequency-Domain Transformations | Learning Hub</title>
+  <link rel="stylesheet" href="../style.css">
+</head>
+<body>
+  <header>
+    <p>INTRODUCTION TO MULTIMEDIA COMMUNICATIONS · TOPIC #3</p>
+    <h1>Section 4 | Frequency-Domain Transformations</h1>
+      <nav aria-label="Primary navigation">
+        <a href="index.html">Home</a>
+        <a href="section-1.html">Section 1</a>
+        <a href="section-2.html">Section 2</a>
+        <a href="section-3.html">Section 3</a>
+        <a href="section-4.html">Section 4</a>
+        <a href="section-5.html">Section 5</a>
+        <a href="section-6.html">Section 6</a>
+        <a href="resources.html">Resources</a>
+        <a href="contributions.html">Contributions</a>
+        <a class="lang-switch" href="../section-4.html" lang="zh-Hant">繁體中文</a>
+      </nav>
+  </header>
+  <main>
+    <section>
+      <h2>Section Topic &amp; Author</h2>
+      <p><strong>Section:</strong> Section 4 — Frequency-Domain Transformations | <strong>Author:</strong> 莊弘詣 | <strong>Student ID:</strong> 1140424</p>
+      <p class="tag"><strong>Coverage:</strong> DFT, DCT, DWT; spatial vs frequency representation and practical applications.</p>
+
+      <h2>Core Concepts</h2>
+      <h3>Spatial / Time Domain vs. Frequency-Domain Representation</h3>
+      <p>In the spatial domain (image pixels) or time domain (audio waveforms), data records signal intensity at each position or instant. Through frequency-domain transformations, a system decomposes complex signals into waves of different frequencies: <strong>low frequencies</strong> capture smooth backgrounds and overall contours, while <strong>high frequencies</strong> correspond to sharp edges, fine textures, and noise—making downstream filtering, analysis, and compression much more effective.</p>
+
+      <h3>1. DFT &amp; FFT</h3>
+      <p>The Discrete Fourier Transform (DFT) decomposes a complex waveform into a sum of many sine and cosine waves of different frequencies, enabling systems to isolate and process specific frequency bands—for instance, removing audio frequencies outside human hearing sensitivity to aid downstream data reduction with minimal perceptual impact. Because DFT integrates over the entire signal interval, it reveals <em>which</em> frequencies are present but cannot tell <em>when</em> or <em>where</em> they occur; moreover, its complex-valued computations carry a heavier workload. The Fast Fourier Transform (FFT) is an efficient algorithm for computing the DFT, reducing time complexity from <em>O</em>(<em>N</em><sup>2</sup>) to <em>O</em>(<em>N</em> log <em>N</em>).</p>
+
+      <h3>2. DCT</h3>
+      <p>The Discrete Cosine Transform (DCT) uses only real-valued cosine waves of varying frequencies, concentrating essential visual information into a small number of low-frequency coefficients. In JPEG image compression, DCT itself is a reversible transform; the actual file-size reduction comes from subsequent quantization that discards high-frequency coefficients to which human eyes are less sensitive, shrinking file size while preserving visual quality. Like DFT, DCT lacks built-in spatial localization, so practical encoders divide images into small blocks (such as 8×8) processed independently—which can produce visible blocky "mosaic" (blocking) artifacts at high compression ratios. Because DCT operates strictly on real numbers without imaginary components, it incurs lower computational overhead and also achieves <em>O</em>(<em>N</em> log <em>N</em>) complexity via fast algorithms.</p>
+
+      <h3>3. DWT</h3>
+      <p>Unlike DFT and DCT, the Discrete Wavelet Transform (DWT) does not use infinitely extending sine or cosine waves; instead, it uses localized wavelets with finite start and end points that can be stretched or compressed. Stretched wavelets capture low-frequency overall contours, while compressed short wavelets capture high-frequency local details. Consequently, DWT simultaneously preserves both frequency and exact time/space location, and full-frame wavelet processing retains sharper edges at high compression ratios without 8×8 blocking artifacts. Using multi-level filter banks (halving sample count at each level), fast DWT reaches <em>O</em>(<em>N</em>) time complexity, though filter selection and boundary handling make implementation more complex.</p>
+
+      <h2>Reference Diagrams &amp; Student-Created Mind Map</h2>
+      <figure>
+        <img src="../images/fourier_jezzamon_screenshot.jpg" alt="Fourier transform illustration decomposing a square wave into stacked sine waves" style="max-width: 480px;">
+        <figcaption>
+          <strong>Figure 1 (DFT / Fourier Decomposition):</strong> Interactive animation screenshot illustrating how a square wave decomposes into stacked sine waves from low to high frequencies.<br>
+          <strong>Full Title:</strong> <em>An Interactive Introduction to Fourier Transforms</em> (Traditional Chinese Edition) — Square-Wave Decomposition Screenshot | <strong>Author / Organization:</strong> Jez Swanson | <strong>Type:</strong> Interactive Visual Web Tutorial Screenshot | <strong>Year:</strong> 2019 | <strong>URL:</strong> <a href="https://www.jezzamon.com/fourier/zh-tw.html" target="_blank" rel="noopener noreferrer">https://www.jezzamon.com/fourier/zh-tw.html</a> (see Further Reading <a href="#ref-4">[4]</a>)
+        </figcaption>
+      </figure>
+
+      <figure>
+        <img src="https://upload.wikimedia.org/wikipedia/commons/5/5e/Idct-animation.gif" alt="Animation of 8x8 Inverse Discrete Cosine Transformation progressively reconstructing the letter A" style="max-width: 480px;">
+        <figcaption>
+          <strong>Figure 2 (DCT Energy Compaction &amp; Basis Superposition):</strong> Animation of an 8×8 Inverse DCT (IDCT) progressively summing cosine basis patterns from low to high frequency to reconstruct the letter "A," visually showing how key contours concentrate in a few low-frequency coefficients.<br>
+          <strong>Full Title:</strong> <em>Animation of IDCT (Inverse Discrete Cosine Transformation)</em> (<code>Idct-animation.gif</code>) | <strong>Author / Organization:</strong> Hanakus (Wikimedia Commons) | <strong>Type:</strong> Open Educational Animated Diagram (CC BY-SA 3.0) | <strong>Year:</strong> 2011 | <strong>URL:</strong> <a href="https://commons.wikimedia.org/wiki/File:Idct-animation.gif" target="_blank" rel="noopener noreferrer">https://commons.wikimedia.org/wiki/File:Idct-animation.gif</a> (see Further Reading <a href="#ref-7">[7]</a>)
+        </figcaption>
+      </figure>
+
+      <figure>
+        <img src="https://pywavelets.readthedocs.io/en/latest/_images/camera_approx_detail.png" alt="PyWavelets 2D DWT four-subband decomposition: Approximation, Horizontal detail, Vertical detail, Diagonal detail">
+        <figcaption>
+          <strong>Figure 3 (DWT Multiresolution 4-Subband Decomposition):</strong> 2D Discrete Wavelet Transform splitting an image into low-frequency approximation (LL) and horizontal (LH), vertical (HL), and diagonal (HH) directional detail subbands while preserving exact spatial edge locations.<br>
+          <strong>Full Title:</strong> <em>PyWavelets Documentation — 2D Discrete Wavelet Transform Approximation and Detail Subbands</em> (<code>camera_approx_detail.png</code>) | <strong>Author / Organization:</strong> Gregory R. Lee, Ralf Gommers, Filip Wasilewski, Kai Wohlfahrt, Aaron O'Leary (PyWavelets Developers) | <strong>Type:</strong> Official Open-Source Software Documentation &amp; Peer-Reviewed Software Paper | <strong>Year:</strong> 2019 (paper; docs ongoing) | <strong>DOI / URL:</strong> <a href="https://doi.org/10.21105/joss.01237" target="_blank" rel="noopener noreferrer">https://doi.org/10.21105/joss.01237</a> | <a href="https://pywavelets.readthedocs.io/en/latest/index.html" target="_blank" rel="noopener noreferrer">https://pywavelets.readthedocs.io/en/latest/index.html</a> (see Further Reading <a href="#ref-6">[6]</a>)
+        </figcaption>
+      </figure>
+
+      <figure>
+        <img src="../images/section4markmap.png" alt="Student-created mind map: Comparison of signal and image frequency transforms (DFT/FFT, DCT, DWT)" style="width: 100%; height: auto;">
+        <figcaption>
+          <strong>Figure 4 (Student-Created Concept Mind Map — Frequency Transform Comparison):</strong> Synthesizes the core principles, numeric properties, time/space localization, time complexity, limitations, and real-world applications of DFT/FFT, DCT, and DWT (<a href="../images/section4markmap.png" target="_blank" rel="noopener noreferrer">View full-size image</a>).<br>
+          <strong>Author:</strong> 莊弘詣 (1140424) | <strong>Tool:</strong> Created with <a href="https://markmap.js.org/" target="_blank" rel="noopener noreferrer">Markmap (https://markmap.js.org/)</a> | <strong>Content References:</strong> Further Reading <a href="#ref-1">[1]</a>–<a href="#ref-6">[6]</a>
+        </figcaption>
+      </figure>
+
+      <h2>Structured Comparison Summary</h2>
+      <table>
+        <tr>
+          <th>Comparison Dimension</th>
+          <th>DFT</th>
+          <th>DCT</th>
+          <th>DWT</th>
+        </tr>
+        <tr>
+          <td><strong>Basis &amp; Numeric Type</strong></td>
+          <td>Infinitely extending complex sin/cos waves (complex output: magnitude + phase)</td>
+          <td>Real-valued cos waves (pure real output with lower data overhead than DFT)</td>
+          <td>Finite-support, scalable and shiftable wavelets</td>
+        </tr>
+        <tr>
+          <td><strong>Energy / Info Compaction</strong></td>
+          <td>Moderate</td>
+          <td><strong>Very High</strong> (most information concentrates in top-left low-frequency coefficients)</td>
+          <td><strong>High</strong></td>
+        </tr>
+        <tr>
+          <td><strong>Time / Space Localization</strong></td>
+          <td><strong>None</strong> (global integral; cannot tell when or where frequencies occur)</td>
+          <td><strong>Block-level</strong> (requires splitting into blocks such as 8×8)</td>
+          <td><strong>Preserves time &amp; space</strong> (simultaneously retains frequency and exact location)</td>
+        </tr>
+        <tr>
+          <td><strong>Time Complexity</strong></td>
+          <td>Direct <em>O</em>(<em>N</em><sup>2</sup>); FFT reduces to <em>O</em>(<em>N</em> log <em>N</em>)</td>
+          <td><em>O</em>(<em>N</em> log <em>N</em>) via fast algorithms</td>
+          <td>Down to <em>O</em>(<em>N</em>) via multi-level filter banks</td>
+        </tr>
+        <tr>
+          <td><strong>Key Limitations</strong></td>
+          <td>Lacks localization; complex arithmetic increases compute/data overhead</td>
+          <td>High compression triggers <strong>blocking artifacts</strong> across block borders</td>
+          <td>Filter design and boundary extension are more complex to implement</td>
+        </tr>
+        <tr>
+          <td><strong>Typical Applications</strong></td>
+          <td>Audio / 2D image spectral analysis, targeted frequency filtering</td>
+          <td>Front-end transform in JPEG and video compression</td>
+          <td>Multiresolution image analysis, edge preservation, block-free compression</td>
+        </tr>
+      </table>
+      <p>Table sources: <a href="#ref-1">[1]</a> ITU-T T.81, <a href="#ref-2">[2]</a> SciPy <code>scipy.fft</code>, <a href="#ref-3">[3]</a> OpenCV 4.13.0 DFT Tutorial, <a href="#ref-4">[4]</a> Jez Swanson, <a href="#ref-5">[5]</a> 3Blue1Brown, <a href="#ref-6">[6]</a> PyWavelets (Lee et al., 2019).</p>
+
+      <h2>Real-World Applications</h2>
+      <ol>
+        <li>
+          <strong>Case 1: 8×8 Block DCT in JPEG Still Image Compression</strong><br>
+          The JPEG front-end partitions an image into 8×8 blocks and applies a 2D Forward DCT, transforming 64 spatial pixels into 1 DC coefficient (average block brightness) and 63 AC coefficients (spatial detail frequencies). Because natural image energy concentrates heavily in a few low-frequency coefficients, quantization tables can safely discard imperceptible high-frequency terms to reduce file size while preserving visual fidelity.<br>
+          <strong>Sources &amp; Verified Claims:</strong> <a href="#ref-1">[1]</a> ITU-T Recommendation T.81 (Annex A defines the 8×8 FDCT yielding 1 DC and 63 AC coefficients; the transform itself is reversible, and distortion/reduction stems from quantization); <a href="#ref-2">[2]</a> SciPy <code>scipy.fft</code> (demonstrates reconstructing a signal from just the first 20 DCT coefficients with ~0.1% relative error).
+        </li>
+        <li>
+          <strong>Case 2: Scanned Text Skew Detection (2D DFT) &amp; Multiresolution Edge Analysis (2D DWT)</strong><br>
+          In computer vision, OpenCV converts scanned text images into centered log-magnitude spectra via 2D DFT: aligned text lines concentrate energy along bright spectral lines whose angle reveals document rotation, while <code>getOptimalDFTSize()</code> pads dimensions to multiples of 2, 3, and 5 to maximize FFT speed. When an application must locate edges in both orientation and exact spatial coordinates, PyWavelets demonstrates how 2D DWT splits an image directly into horizontal (LH), vertical (HL), and diagonal (HH) detail subbands.<br>
+          <strong>Sources &amp; Verified Claims:</strong> <a href="#ref-3">[3]</a> OpenCV 4.13.0 <em>Discrete Fourier Transform</em> (centered 2D magnitude spectrum orientation analysis and zero-padding for FFT speed); <a href="#ref-6">[6]</a> PyWavelets (Lee et al., 2019, 2D DWT subband decomposition preserving spatial localization).
+        </li>
+      </ol>
+    </section>
+
+    <section>
+      <h2>Further Reading: Seven Annotated Resources</h2>
+      <p>Complete annotations for all seven external sources cited across this page (numbers 1–7 match in-text citations):</p>
+      <ol>
+        <li id="ref-1">
+          <strong><em>ITU-T Recommendation T.81 (ISO/IEC 10918-1): Information technology — Digital compression and coding of continuous-tone still images — Requirements and guidelines</em></strong><br>
+          <strong>Author / Organization:</strong> International Telecommunication Union (ITU-T) / ISO/IEC | <strong>Type &amp; Year:</strong> International Technical Standard (Authoritative Primary Source), 1992 | <strong>URL:</strong> <a href="https://www.itu.int/rec/T-REC-T.81-199209-I/en" target="_blank" rel="noopener noreferrer">https://www.itu.int/rec/T-REC-T.81-199209-I/en</a><br>
+          <strong>Concept Supported:</strong> Annex A's 8×8 level shift, 2D FDCT/IDCT (1 DC + 63 AC coefficients), and the core fact that DCT is mathematically reversible while lossy compression comes from quantization (supports DCT Concepts, Table, Case 1, and Reflection).<br>
+          <strong>Why Open It:</strong> Directly links textbook DCT equations to the real international JPEG specification and clarifies the division of labor between transform and quantization.
+        </li>
+        <li id="ref-2">
+          <strong><em>Fourier Transforms (<code>scipy.fft</code>)</em> (<em>SciPy Official User Guide / Tutorial</em>)</strong><br>
+          <strong>Author / Organization:</strong> SciPy Community | <strong>Type &amp; Year:</strong> Official Open-Source Software Documentation, Ongoing | <strong>URL:</strong> <a href="https://docs.scipy.org/doc/scipy/tutorial/fft.html" target="_blank" rel="noopener noreferrer">https://docs.scipy.org/doc/scipy/tutorial/fft.html</a><br>
+          <strong>Concept Supported:</strong> 1D/2D FFT and Type I–IV DCT implementations, including a live experiment showing DCT energy compaction via truncated reconstruction (supports Table and Case 1).<br>
+          <strong>Why Open It:</strong> Lets readers compare complex FFT and real DCT side by side with concise Python examples and reconstruction plots.
+        </li>
+        <li id="ref-3">
+          <strong><em>Discrete Fourier Transform</em> (<em>OpenCV 4.13.0 Official Tutorials</em>)</strong><br>
+          <strong>Author / Organization:</strong> OpenCV Team | <strong>Type &amp; Year:</strong> Official Computer Vision Code Tutorial, Ongoing (OpenCV 4.13.0) | <strong>URL:</strong> <a href="https://docs.opencv.org/4.13.0/d8/d01/tutorial_discrete_fourier_transform.html" target="_blank" rel="noopener noreferrer">https://docs.opencv.org/4.13.0/d8/d01/tutorial_discrete_fourier_transform.html</a><br>
+          <strong>Concept Supported:</strong> 2D complex DFT output, log-magnitude spectra, quadrant shifting, text-skew angle inspection, and <code>getOptimalDFTSize()</code> padding to factors of 2, 3, and 5 (supports Table, Case 2, and Section 6 link).<br>
+          <strong>Why Open It:</strong> Teaches how to read real 2D image magnitude spectra and apply practical zero-padding for FFT speed.
+        </li>
+        <li id="ref-4">
+          <strong><em>An Interactive Introduction to Fourier Transforms</em></strong><br>
+          <strong>Author / Organization:</strong> Jez Swanson | <strong>Type &amp; Year:</strong> Interactive Visual Web Tutorial, 2019 | <strong>URL:</strong> <a href="https://www.jezzamon.com/fourier/" target="_blank" rel="noopener noreferrer">https://www.jezzamon.com/fourier/</a> (<a href="https://www.jezzamon.com/fourier/zh-tw.html" target="_blank" rel="noopener noreferrer">Traditional Chinese edition</a>)<br>
+          <strong>Concept Supported:</strong> Intuitive correspondence between waveforms and frequency components, interactive sound synthesis, and high-frequency truncation (source for Figure 1 and Table).<br>
+          <strong>Why Open It:</strong> Allows learners to drag sliders and hear/see how low frequencies form contours while high frequencies carry fine detail without heavy equations.
+        </li>
+        <li id="ref-5">
+          <strong><em>But what is the Fourier Transform? A visual introduction</em></strong><br>
+          <strong>Author / Organization:</strong> Grant Sanderson (<em>3Blue1Brown</em>) | <strong>Type &amp; Year:</strong> Educational Animated Video, 2018 | <strong>URL:</strong> <a href="https://www.youtube.com/watch?v=spUNpyF58BY" target="_blank" rel="noopener noreferrer">https://www.youtube.com/watch?v=spUNpyF58BY</a><br>
+          <strong>Concept Supported:</strong> Geometric intuition of winding a signal around a circle in the complex plane and tracking its center of mass to extract frequency amplitude and phase (supports DFT Concepts and Table).<br>
+          <strong>Why Open It:</strong> Demystifies complex exponential formulas in 20 minutes of crystal-clear visual animation.
+        </li>
+        <li id="ref-6">
+          <strong><em>PyWavelets: A Python package for wavelet analysis</em> &amp; <em>2D Forward and Inverse Discrete Wavelet Transform</em></strong><br>
+          <strong>Author / Organization:</strong> Gregory R. Lee, Ralf Gommers, Filip Wasilewski, Kai Wohlfahrt, Aaron O'Leary (PyWavelets Developers; <em>Journal of Open Source Software</em>, 4(36), 1237) | <strong>Type &amp; Year:</strong> Peer-Reviewed Software Paper &amp; Official Open-Source Documentation, 2019 (docs ongoing) | <strong>DOI / URL:</strong> <a href="https://doi.org/10.21105/joss.01237" target="_blank" rel="noopener noreferrer">https://doi.org/10.21105/joss.01237</a> | <a href="https://pywavelets.readthedocs.io/en/latest/ref/dwt-discrete-wavelet-transform.html" target="_blank" rel="noopener noreferrer">https://pywavelets.readthedocs.io/en/latest/ref/dwt-discrete-wavelet-transform.html</a><br>
+          <strong>Concept Supported:</strong> Multi-level DWT filter banks, space–frequency localization, and 2D decomposition into LL, LH, HL, and HH subbands (source for Figure 3, Table, Case 2, and Section 6 link).<br>
+          <strong>Why Open It:</strong> Pairs a DOI-indexed peer-reviewed software paper with clear 2D subband visuals demonstrating directional wavelet localization.
+        </li>
+        <li id="ref-7">
+          <strong><em>Animation of IDCT (Inverse Discrete Cosine Transformation)</em> (<code>Idct-animation.gif</code>)</strong><br>
+          <strong>Author / Organization:</strong> Hanakus (Wikimedia Commons) | <strong>Type &amp; Year:</strong> Open Educational Animated Diagram (CC BY-SA 3.0), 2011 | <strong>URL:</strong> <a href="https://commons.wikimedia.org/wiki/File:Idct-animation.gif" target="_blank" rel="noopener noreferrer">https://commons.wikimedia.org/wiki/File:Idct-animation.gif</a><br>
+          <strong>Concept Supported:</strong> Step-by-step reconstruction of an 8×8 image block from low- to high-frequency DCT cosine basis patterns (source for Figure 2 and DCT Concepts).<br>
+          <strong>Why Open It:</strong> Visually proves JPEG's energy compaction without requiring matrix algebra upfront.
+        </li>
+      </ol>
+    </section>
+
+    <section>
+      <h2>Connections to Other Sections</h2>
+      <ul>
+        <li><a href="section-1.html">Section 1 | Digital Multimedia Representation</a>: Frequency-domain transforms operate on discrete signals produced by Section 1's sampling and quantization; the sample rate sets the upper frequency limit (Nyquist frequency), and undersampling causes irreversible aliasing before frequency analysis even begins.</li>
+        <li><a href="section-6.html">Section 6 | Efficient Multimedia Processing</a>: Direct <em>O</em>(<em>N</em><sup>2</sup>) DFT is too slow for real-time multimedia, driving algorithmic and implementation optimizations—such as <em>O</em>(<em>N</em> log <em>N</em>) FFT, padding dimensions to factors of 2, 3, and 5 (<a href="#ref-3">[3]</a>), 8×8 real-valued DCT blocks (<a href="#ref-1">[1]</a>), and <em>O</em>(<em>N</em>) multi-level DWT filter banks (<a href="#ref-6">[6]</a>)—whose performance trade-offs are explored further in Section 6.</li>
+      </ul>
+
+      <h2>Learning Reflection</h2>
+      <p>This final project deepened my understanding of DFT, DCT, and DWT. Even though I have not yet mastered every exact mathematical derivation, I now clearly understand the principles and purpose behind all three. For example, while DFT's math looks intimidating, its core idea and motivation are actually straightforward—giving me a solid foundation for deeper study later. A common misconception is that running DFT or DCT alone shrinks file size, when in reality it only exposes which components can be discarded; checking ITU-T T.81 (<a href="#ref-1">[1]</a>) verified that subsequent quantization is what truly reduces data volume, and that DFT's inability to localize exact time and space positions is a major limitation.</p>
+
+      <h2>AI and Source Use</h2>
+      <p>Generative AI was used to assist with literature lookup, website structure setup, English translation, and copyediting. The author's original unedited draft is attached below.</p>
+      <p>
+        <strong>Original Draft File:</strong>
+        <a href="../section4/DFT_DCT_DWT%E5%88%9D%E7%A8%BF.docx" download="DFT_DCT_DWT初稿.docx">Download DFT_DCT_DWT初稿.docx</a>
+      </p>
+      <details>
+        <summary>Expand original unedited draft text (Traditional Chinese, DFT_DCT_DWT初稿.docx)</summary>
+        <div style="margin-top: 0.8rem; padding: 1rem; background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 8px;">
+          <p><strong>DFT與FFT</strong></p>
+          <p>DFT(離散傅立葉變換)是將複雜的波型拆解成大量的sin波和cos波疊加，可以把分出特定頻率的波再針對性地進行處理。<br>
+          由於DFT統計的是整段時間的總和，因此只能得到有哪些頻率但是無法得知具體再什麼時間出現，且計算包含複數資料量較大<br>
+          FFT(快速傅立葉變換)是計算DFT的一種演算法可以將時間複雜度從O(N²)壓至<em>O</em>(<em>N</em> log <em>N</em>)</p>
+          <p><strong>DCT</strong></p>
+          <p>DCT(離散餘弦變換)是只使用不同頻率的cos波來拆解訊號，可以將重要的資訊集中在低頻係數。例如JPEG圖片壓縮就是捨棄掉人眼較難觀察到的高頻訊息，在盡可能保持視覺效果的同時壓低文件大小<br>
+          與DFT相同，DCT也無法得知頻率的具體位置，所以需要切成小方塊在各自處理，因此壓縮率過高時方塊的交界處會出現明顯的馬賽克感D<br>
+          由於只處理實數不處理複數，因此計算與資料量比DFT小且也可以將時間複雜度降至<em>O</em>(<em>N</em> log <em>N</em>)</p>
+          <p><strong>DWT</strong></p>
+          <p>DWT(離散小波變換)相比前面兩個不使用無限延長的波，而是使用有起點與終點的波來拆解訊號，且波可以拉長或是壓縮。拉長的波可以負責低頻的整體輪廓，壓縮短的波則可以負責高頻的細節。<br>
+          相比前兩個DWT可以得知具體的時間與位置訊息，且高壓縮率時可以保留較銳利的邊緣。<br>
+          透過多層拆解最低可以將時間複雜度降至O(N)，但是實作上較為困難</p>
+        </div>
+      </details>
+    </section>
+  </main>
+  <footer>Introduction to Multimedia Communications · Topic #3 Learning Hub</footer>
+</body>
+</html>

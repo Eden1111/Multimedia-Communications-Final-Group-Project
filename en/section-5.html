@@ -1,0 +1,197 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Section 5 | Color-Space Transformations | Learning Hub</title>
+  <link rel="stylesheet" href="../style.css">
+</head>
+<body>
+  <header>
+    <p>INTRODUCTION TO MULTIMEDIA COMMUNICATIONS · TOPIC #3</p>
+    <h1>Section 5 | Color-Space Transformations</h1>
+      <nav aria-label="Primary navigation">
+        <a href="index.html">Home</a>
+        <a href="section-1.html">Section 1</a>
+        <a href="section-2.html">Section 2</a>
+        <a href="section-3.html">Section 3</a>
+        <a href="section-4.html">Section 4</a>
+        <a href="section-5.html">Section 5</a>
+        <a href="section-6.html">Section 6</a>
+        <a href="resources.html">Resources</a>
+        <a href="contributions.html">Contributions</a>
+        <a class="lang-switch" href="../section-5.html" lang="zh-Hant">繁體中文</a>
+      </nav>
+  </header>
+  <main>
+    <section>
+      <h2>Section Topic &amp; Author</h2>
+      <p><strong>Section:</strong> Section 5 — Color-Space Transformations | <strong>Author:</strong> 楊豐澤 | <strong>Student ID:</strong> 1140419</p>
+      <p class="tag"><strong>Coverage:</strong> RGB, grayscale, HSV, YCbCr; color conversion, chroma subsampling, applications.</p>
+
+      <h2>Core Concepts</h2>
+      <p>Each pixel in a digital image is fundamentally a tuple of discrete numbers (e.g., 0–255 for 8-bit channels), and a <strong>color space</strong> defines how those numbers represent brightness and color. Color-space transformation does not alter scene content—it projects the same pixel data into the coordinate system best suited for display, computer vision, or video compression, centered around four major color models and <strong>chroma subsampling</strong>.</p>
+
+      <h3>1. RGB Additive Model &amp; Luma–Chroma Coupling</h3>
+      <ul>
+        <li><strong>Hardware-Native Representation:</strong> RGB (Red, Green, Blue) uses additive light mixing matching camera sensors and display subpixels, making it the baseline space for capture and display.</li>
+        <li><strong>Coupled Brightness &amp; Color:</strong> RGB mixes illumination and chromaticity across all three channels—whenever lighting brightens or an object enters shadow, R, G, and B all shift together. This complicates color-based segmentation/tracking and prevents compressing color detail independently of brightness.</li>
+      </ul>
+
+      <h3>2. Perceptually Weighted Grayscale Conversion (Luma)</h3>
+      <ul>
+        <li><strong>Single-Channel Reduction:</strong> Grayscale keeps only one luminance channel, immediately shrinking uncompressed 3-channel RGB data to one-third (~33.3%) and lowering computational dimensionality for edge detection and OCR.</li>
+        <li><strong>Perceptual Weighting Formula:</strong> Accurate grayscale conversion does not simply average R, G, and B equally; it reflects human vision's highest sensitivity to green, moderate sensitivity to red, and lowest sensitivity to blue. In the international HDTV standard ITU-R BT.709, luma is defined as <em>Y</em>&prime; = 0.2126 <em>R</em>&prime; + 0.7152 <em>G</em>&prime; + 0.0722 <em>B</em>&prime;.</li>
+      </ul>
+
+      <h3>3. Luminance–Chrominance Separation: HSV &amp; YCbCr</h3>
+      <ul>
+        <li><strong>HSV (Non-Linear Geometric Decoupling):</strong> Reshapes the RGB cube into an intuitive cylinder—Hue (color angle), Saturation (color purity), and Value (brightness). Separating hue (H) from brightness (V) keeps color thresholds far more stable under changing lighting, making HSV ideal for color selection and real-time object tracking.</li>
+        <li><strong>YCbCr (Linear Luma–Chroma Separation):</strong> Uses a linear matrix to separate one luminance channel (Luma, <em>Y</em>&prime;) from two color-difference channels (Chroma: blue-difference <em>C</em><sub>B</sub> and red-difference <em>C</em><sub>R</sub>), enabling image and video codecs to assign different spatial resolutions to luma and chroma.</li>
+      </ul>
+
+      <h3>4. Chroma Subsampling &amp; Quality–Bandwidth Trade-Offs</h3>
+      <ul>
+        <li><strong>Human Visual Basis:</strong> Human vision resolves spatial luminance edges much more acutely than color variations. After converting to YCbCr, encoders retain full <em>Y</em>&prime; resolution while reducing the spatial sampling density of <em>C</em><sub>B</sub> and <em>C</em><sub>R</sub>—a technique called <strong>chroma subsampling</strong>.</li>
+        <li><strong><em>J</em>:<em>a</em>:<em>b</em> Notation &amp; Bandwidth Savings:</strong> Over a 4×2 reference block (8 luma samples), <em>a</em> and <em>b</em> denote the number of chroma sample pairs kept in the top and bottom rows:
+          <ul>
+            <li><strong>4:4:4 (No Subsampling):</strong> Full <em>Y</em>&prime;, <em>C</em><sub>B</sub>, <em>C</em><sub>R</sub> per pixel (8+8+8 = 24 samples, 100% raw data); sharpest possible color edges.</li>
+            <li><strong>4:2:2 (Half Horizontal Chroma):</strong> Horizontal chroma halved, vertical full (8+4+4 = 16 samples, 66.7% raw data, saving ~33%); common in professional broadcast and production cameras.</li>
+            <li><strong>4:2:0 (Half Horizontal &amp; Vertical Chroma):</strong> Each 2×2 pixel block shares one <em>C</em><sub>B</sub>/<em>C</em><sub>R</sub> pair (8+2+2 = 12 samples, 50% raw data, saving 50%); dominant format for online video streaming and consumer video.</li>
+          </ul>
+        </li>
+        <li><strong>Practical Limitation:</strong> While 4:2:0 cuts raw samples in half with minimal visible loss on natural motion video, high-contrast thin colored text on computer desktops or screen recordings suffers visible blur and <strong>color fringing</strong>—requiring full 4:4:4 for crisp text and graphic editing.</li>
+      </ul>
+
+      <h2>Student-Created Concept Mind Map</h2>
+      <figure>
+        <img src="../images/section5markmap.jpg" alt="Student-created mind map: Color-Space Transformations and Chroma Subsampling overview" style="width: 100%; height: auto;">
+        <figcaption>
+          <strong>Student-Created Concept Mind Map (Color-Space Transformations &amp; Chroma Subsampling Overview):</strong> Summarizes RGB, Grayscale, HSV, and YCbCr channel definitions, luma–chroma separation, applications, and 4:4:4 / 4:2:2 / 4:2:0 chroma subsampling trade-offs (<a href="../images/section5markmap.jpg" target="_blank" rel="noopener noreferrer">View full-size image</a>).<br>
+          <strong>Author:</strong> 楊豐澤 (1140419) | <strong>Tool:</strong> Created with <a href="https://markmap.js.org/" target="_blank" rel="noopener noreferrer">Markmap (https://markmap.js.org/)</a> | <strong>Content References:</strong> Further Reading <a href="#ref-1">[1]</a>–<a href="#ref-5">[5]</a>
+        </figcaption>
+      </figure>
+
+      <h2>Structured Comparison Summary</h2>
+      <table>
+        <tr>
+          <th>Comparison Dimension</th>
+          <th>RGB</th>
+          <th>Grayscale</th>
+          <th>HSV</th>
+          <th>YCbCr</th>
+        </tr>
+        <tr>
+          <td><strong>Channel Definition</strong></td>
+          <td>3 channels: Red (R), Green (G), Blue (B) additive light intensities</td>
+          <td>1 channel: perceptually weighted luma (BT.709: <em>Y</em>&prime; = 0.2126 <em>R</em>&prime; + 0.7152 <em>G</em>&prime; + 0.0722 <em>B</em>&prime;)</td>
+          <td>3 channels: Hue (H), Saturation (S), Value (V)</td>
+          <td>3 channels: Luma (<em>Y</em>&prime;) + Blue/Red chroma differences (<em>C</em><sub>B</sub>, <em>C</em><sub>R</sub>)</td>
+        </tr>
+        <tr>
+          <td><strong>Luma–Chroma Separation</strong></td>
+          <td>No (brightness and color coupled across all 3 channels)</td>
+          <td>Luma only (chroma discarded)</td>
+          <td>Yes (non-linear decoupling of H/S from V)</td>
+          <td>Yes (linear matrix separation of Luma and Chroma)</td>
+        </tr>
+        <tr>
+          <td><strong>Bandwidth / Size Advantage</strong></td>
+          <td>Baseline (100%, no compression gain)</td>
+          <td>Very high (1/3 of RGB, ~33.3%)</td>
+          <td>Same as RGB (100%, not for compression)</td>
+          <td>High (4:2:2 saves ~33%; 4:2:0 saves 50% raw samples)</td>
+        </tr>
+        <tr>
+          <td><strong>Lighting Sensitivity</strong></td>
+          <td>High (ambient brightness shifts R, G, and B together)</td>
+          <td>Moderate–High (directly reflects illumination while reducing compute)</td>
+          <td>Lower (illumination mainly affects V; H stays relatively stable)</td>
+          <td>Lower for chroma (brightness changes concentrate in <em>Y</em>&prime;)</td>
+        </tr>
+        <tr>
+          <td><strong>Key Limitations</strong></td>
+          <td>Poor for color segmentation and independent chroma compression</td>
+          <td>Loses all color info; cannot distinguish equal-luma hues</td>
+          <td>Non-linear conversion; range varies by library (OpenCV 8-bit H is 0–179)</td>
+          <td>4:2:0 subsampling causes blur and color fringing on fine colored text</td>
+        </tr>
+        <tr>
+          <td><strong>Typical Applications</strong></td>
+          <td>Displays, camera capture, raw bitmap rendering</td>
+          <td>Edge detection, OCR, low-bandwidth grayscale analysis</td>
+          <td>Real-time colored object tracking, color segmentation, color pickers</td>
+          <td>HDTV broadcast, online video streaming (YouTube), JPEG compression</td>
+        </tr>
+      </table>
+      <p>Table sources: <a href="#ref-1">[1]</a> ITU-R BT.709-6, <a href="#ref-2">[2]</a> OpenCV 4.13.0 Changing Colorspaces, <a href="#ref-3">[3]</a> RTINGS.com Chroma Subsampling Guide, <a href="#ref-4">[4]</a> Bartosz Ciechanowski Color Spaces, <a href="#ref-5">[5]</a> YouTube Help Center Upload Encoding Settings.</p>
+
+      <h2>Real-World Applications</h2>
+      <ol>
+        <li>
+          <strong>Case 1: HDTV Broadcast &amp; Online Streaming (YCbCr 4:2:0 Bandwidth Savings vs. Text Color Fringing)</strong><br>
+          Broadcast television and streaming platforms face different requirements for natural video versus desktop text: video streaming must slash raw bandwidth with minimal visible loss, whereas fine high-contrast text cannot tolerate shared-chroma edge artifacts.<br>
+          <strong>Sources &amp; Verified Claims:</strong> Per <a href="#ref-1">[1]</a> Recommendation ITU-R BT.709-6, HDTV standardizes YCbCr with luma weights <em>Y</em>&prime; = 0.2126 <em>R</em>&prime; + 0.7152 <em>G</em>&prime; + 0.0722 <em>B</em>&prime; and specifies 4:2:2 for professional production. Per <a href="#ref-5">[5]</a> YouTube Help Center, SDR uploads recommend BT.709 color space with 4:2:0 chroma subsampling. Per <a href="#ref-3">[3]</a> RTINGS.com empirical tests, 4:2:0 saves 50% of raw channel samples with virtually invisible loss on natural video, but causes noticeable blur and color fringing on fine colored desktop text (e.g., blue text on red), making 4:4:4 essential for PC monitors and graphics editing.
+        </li>
+        <li>
+          <strong>Case 2: Computer Vision &amp; Real-Time Colored Object Tracking (HSV Stability Under Lighting Changes)</strong><br>
+          Real-world video tracking routinely faces changing room lighting and shadows: thresholding directly in RGB/BGR fails because brightness shifts all three channels simultaneously, so pipelines convert to HSV first.<br>
+          <strong>Sources &amp; Verified Claims:</strong> Per <a href="#ref-4">[4]</a> Bartosz Ciechanowski's <em>Color Spaces</em>, RGB couples intensity and chromaticity across all channels. Per <a href="#ref-2">[2]</a> OpenCV 4.13.0 <em>Changing Colorspaces</em>, real-time blue-object tracking converts BGR frames to HSV via <code>cv.cvtColor()</code> (with OpenCV 8-bit ranges H: 0–179, S/V: 0–255) and applies <code>cv.inRange()</code> with a tight Hue window and wider Saturation/Value tolerances to isolate the target robustly across varying illumination.
+        </li>
+      </ol>
+    </section>
+
+    <section>
+      <h2>Further Reading: Five Annotated Resources</h2>
+      <p>Five verified external sources spanning an international broadcast standard, official computer vision docs, empirical display tests, an interactive visual guide, and streaming platform specs (numbers 1–5 match in-text citations):</p>
+      <ol>
+        <li id="ref-1">
+          <strong><em>Recommendation ITU-R BT.709-6: Parameter values for the HDTV standards for production and international programme exchange</em></strong><br>
+          <strong>Author / Organization:</strong> International Telecommunication Union (ITU-R) | <strong>Type &amp; Year:</strong> International Technical Standard (Authoritative Primary Source), 2015 | <strong>URL:</strong> <a href="https://www.itu.int/rec/R-REC-BT.709/en" target="_blank" rel="noopener noreferrer">https://www.itu.int/rec/R-REC-BT.709/en</a><br>
+          <strong>Concept Supported:</strong> Standardizes HDTV primaries, perceptual luma coefficients (<em>Y</em>&prime; = 0.2126 <em>R</em>&prime; + 0.7152 <em>G</em>&prime; + 0.0722 <em>B</em>&prime;), YCbCr matrices, and 4:2:2 broadcast sampling (supports Core Concepts, Table, Case 1, and Reflection).<br>
+          <strong>Why Open It:</strong> Verifies the authoritative international source behind modern HDTV colorimetry and why green receives 71.52% of luma weight.
+        </li>
+        <li id="ref-2">
+          <strong><em>Changing Colorspaces</em> (<em>OpenCV-Python Tutorials</em>, OpenCV 4.13.0)</strong><br>
+          <strong>Author / Organization:</strong> OpenCV Team | <strong>Type &amp; Year:</strong> Official Open-Source Library Documentation &amp; Tutorial, Ongoing (OpenCV 4.13.0) | <strong>URL:</strong> <a href="https://docs.opencv.org/4.13.0/df/d9d/tutorial_py_colorspaces.html" target="_blank" rel="noopener noreferrer">https://docs.opencv.org/4.13.0/df/d9d/tutorial_py_colorspaces.html</a><br>
+          <strong>Concept Supported:</strong> Demonstrates <code>cv.cvtColor()</code>, OpenCV's 8-bit HSV ranges (H: 0–179, S/V: 0–255), and <code>cv.inRange()</code> colored-object tracking (supports Table and Case 2).<br>
+          <strong>Why Open It:</strong> Shows in concise runnable code why HSV outperforms RGB for tracking and flags library-specific range conventions.
+        </li>
+        <li id="ref-3">
+          <strong><em>Chroma Subsampling: 4:4:4 vs 4:2:2 vs 4:2:0</em></strong><br>
+          <strong>Author / Organization:</strong> RTINGS.com | <strong>Type &amp; Year:</strong> Technical Visual Guide &amp; Empirical Testing Article, Ongoing | <strong>URL:</strong> <a href="https://www.rtings.com/tv/learn/chroma-subsampling" target="_blank" rel="noopener noreferrer">https://www.rtings.com/tv/learn/chroma-subsampling</a><br>
+          <strong>Concept Supported:</strong> Compares 4:4:4, 4:2:2, and 4:2:0 bandwidth savings, natural video perception, and color fringing on fine colored text (supports Core Concepts, Table, Case 1, and Reflection).<br>
+          <strong>Why Open It:</strong> Uses magnified real-display photographs to make chroma-subsampling artifacts immediately unmistakable.
+        </li>
+        <li id="ref-4">
+          <strong><em>Color Spaces</em></strong><br>
+          <strong>Author / Organization:</strong> Bartosz Ciechanowski | <strong>Type &amp; Year:</strong> Interactive Visual Web Tutorial, 2019 | <strong>URL:</strong> <a href="https://ciechanow.ski/color-spaces/" target="_blank" rel="noopener noreferrer">https://ciechanow.ski/color-spaces/</a><br>
+          <strong>Concept Supported:</strong> Interactive 3D widgets explaining additive RGB mixing, human color perception, gamuts, and gamma encoding (supports Core Concepts, Table, and Case 2).<br>
+          <strong>Why Open It:</strong> Lets readers explore color geometry interactively without memorizing dense equations first.
+        </li>
+        <li id="ref-5">
+          <strong><em>YouTube recommended upload encoding settings</em> (<em>YouTube Help Center</em>)</strong><br>
+          <strong>Author / Organization:</strong> Google / YouTube | <strong>Type &amp; Year:</strong> Industry Platform Technical Specification, Ongoing | <strong>URL:</strong> <a href="https://support.google.com/youtube/answer/1722171" target="_blank" rel="noopener noreferrer">https://support.google.com/youtube/answer/1722171</a><br>
+          <strong>Concept Supported:</strong> Recommends BT.709 color space with 4:2:0 chroma subsampling for SDR uploads, confirming industry streaming adoption (supports Table and Case 1).<br>
+          <strong>Why Open It:</strong> Directly links classroom color-space theory to the encoding rules of the world's largest video platform.
+        </li>
+      </ol>
+    </section>
+
+    <section>
+      <h2>Connections to Other Sections</h2>
+      <ul>
+        <li><a href="section-1.html">Section 1 | Digital Multimedia Representation</a>: Color-space transformations build directly upon Section 1's pixel matrices and bit depth (e.g., 8-bit 0–255 channels), determining how those numeric tuples encode brightness and color and reducing raw volume via grayscale or chroma subsampling.</li>
+        <li><a href="section-4.html">Section 4 | Frequency-Domain Transformations</a>: Practical codecs (JPEG, H.264, VP9, AV1) first convert RGB to YCbCr and apply 4:2:0 chroma subsampling to eliminate spatial color redundancy, then feed the separated <em>Y</em>&prime; and subsampled <em>C</em><sub>B</sub>/<em>C</em><sub>R</sub> planes into Section 4's DCT frequency transforms for efficient compression.</li>
+      </ul>
+
+      <h2>Learning Reflection</h2>
+      <p>Working on this section showed me why the exact same pixel numbers need different representations: RGB matches displays, HSV stabilizes color tracking against lighting shifts, and YCbCr separates brightness from color for compression. I also corrected my misconception that grayscale simply averages R, G, and B equally—checking ITU-R BT.709-6 (<a href="#ref-1">[1]</a>) revealed that green carries 71.52% of the luma weight. Seeing RTINGS' real tests (<a href="#ref-3">[3]</a>) further showed that while 4:2:0 cuts raw data in half, it causes color fringing on fine colored text—reinforcing that multimedia processing always balances quality against data size.</p>
+
+      <h2>AI and Source Use</h2>
+      <p>Generative AI was used to assist with literature lookup, English translation, and copyediting.</p>
+    </section>
+  </main>
+  <footer>Introduction to Multimedia Communications · Topic #3 Learning Hub</footer>
+</body>
+</html>
